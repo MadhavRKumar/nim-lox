@@ -1,15 +1,47 @@
-import std/strutils
-
 type 
     Token = char 
-    TokenList = object
-        list*: seq[Token]
+    TokenList = seq[Token]
+    TokenType = enum
+        LEFT_PAREN
+        RIGHT_PAREN
+        LEFT_BRACE
+        RIGHT_BRACE
+        COMMA
+        DOT
+        MINUS
+        PLUS
+        SEMICOLON
+        SLASH
+        STAR
+        BANG
+        BANG_EQUAL
+        EQUAL
+        EQUAL_EQUAL
+        GREATER
+        GREATER_EQUAL
+        LESS
+        LESS_EQUAL
+        IDENTIFIER
+        STRING
+        NUMBER
+        AND
+        CLASS
+        ELSE
+        FALSE
+        FUN
+        FOR
+        IF
+        NIL
+        OR
+        PRINT
+        RETURN
+        SUPER
+        THIS
+        TRUE
+        VAR
+        WHILE
+        EOF
 
-proc addToken(tokenList: TokenList, token: Token): TokenList =
-    var l = tokenList.list
-    l.add(token)
-    return TokenList(list: l)
-    
 
 proc scan*(source: string): TokenList =
     var 
@@ -21,6 +53,6 @@ proc scan*(source: string): TokenList =
     while not (current >= source.len):
         let c = source[current]
         inc(current)
-        tokens = tokens.addToken(Token(c))
+        tokens.add(Token(c))
 
     return tokens
