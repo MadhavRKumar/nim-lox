@@ -2,7 +2,7 @@ import std/syncio
 from scanner import nil 
 
 proc run(input: string) =
-    discard scanner.scan(input)
+    echo scanner.scan(input)
 
 proc runFile(filename: string) =
     let script = readFile(filename)
