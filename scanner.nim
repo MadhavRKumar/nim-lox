@@ -1,5 +1,6 @@
+import std/parseutils
+
 type 
-        
     TokenType = enum
         LEFT_PAREN
         RIGHT_PAREN
@@ -62,9 +63,36 @@ proc advance(): char =
     inc(current)
     return ret
 
-proc addToken(literalVal: float) =
+proc isAtEnd(): bool =
+    return current >= source.len
+
+proc peek(): char =
+    if isAtEnd(): 
+        return '\0' 
+    return source[current]
+
+proc peekNext(): char =
+    if current + 1 >= source.len: 
+        return '\0' 
+    return source[current+1]
+    
+
+proc match(character: char): bool =
+    if isAtEnd():
+        return false
+
+    if peek() != character:
+        return false
+
+    inc(current)
+    return true
+
+
+proc addNumber() =
     let lexeme = source[start..<current] 
-    tokens.add(Token(tokenType: NUMBER, lexeme: lexeme, floatVal: literalVal, line: line))
+    var floatVal: float
+    discard parseFloat(lexeme, floatVal)
+    tokens.add(Token(tokenType: NUMBER, lexeme: lexeme, floatVal: floatVal, line: line))
 
 proc addToken(literalVal: string) =
     let lexeme = source[start..<current] 
@@ -73,6 +101,33 @@ proc addToken(literalVal: string) =
 proc addToken(tokenType: TokenType) = 
     let lexeme = source[start..<current] 
     tokens.add(Token(tokenType: tokenType, lexeme: lexeme, line: line))
+
+
+proc string() =
+    while (peek() != '"' and not isAtEnd()):
+        if peek() == '\n':
+            inc(line)
+        discard advance()
+
+    if isAtEnd(): return 
+
+    discard advance()
+
+    let val = source[start+1..<current-1]
+    addToken(val)
+
+proc isDigit(character: char): bool =
+    return character >= '0' and character <= '9'  
+    
+proc number() =
+    while isDigit(peek()): discard advance()
+
+    if peek() == '.' and isDigit(peekNext()):
+        discard advance()
+        while isDigit(peek()): discard advance()
+
+    addNumber()
+
 
 proc scanToken() =
     let character = advance()
@@ -97,8 +152,30 @@ proc scanToken() =
         addToken(SEMICOLON)
     of '*':
         addToken(STAR)
-    else:
+    of '!':
+        addToken(if match('='): BANG_EQUAL else: BANG)
+    of '=':
+        addToken(if match('='): EQUAL_EQUAL else: EQUAL)
+    of '<':
+        addToken(if match('='): LESS_EQUAL else: LESS)
+    of '>':
+        addToken(if match('='): GREATER_EQUAL else: GREATER)
+    of '/':
+        if match('/'):
+            while (peek() != '\n' and not isAtEnd()): discard advance()
+        else:
+            addToken(SLASH)
+    of ' ','\r','\t':
         return
+    of '\n':
+        inc(line)
+    of '"':
+        string()
+    else:
+        if isDigit(character):
+            number()
+        else:
+            return
 
 
 proc scan*(s: string): TokenList =
@@ -109,7 +186,7 @@ proc scan*(s: string): TokenList =
 
     source = s
 
-    while not (current >= source.len):
+    while not isAtEnd():
         start = current
         scanToken()
         
