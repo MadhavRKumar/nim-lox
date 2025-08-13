@@ -51,12 +51,14 @@ type
         line: int
     TokenList = seq[Token]
 
+
 var 
     tokens: TokenList
     source: string
     start = 0
     current = 0
     line = 1
+
 
 proc advance(): char =
     let ret = source[current]
@@ -102,6 +104,26 @@ proc addToken(tokenType: TokenType) =
     let lexeme = source[start..<current] 
     tokens.add(Token(tokenType: tokenType, lexeme: lexeme, line: line))
 
+proc addIdentifier() =
+    let lexeme = source[start..<current] 
+    case lexeme:
+    of "and": addToken(AND)
+    of "class": addToken(CLASS)
+    of "else": addToken(ELSE)
+    of "false": addToken(FALSE)
+    of "fun": addToken(FUN)
+    of "for": addToken(FOR)
+    of "if": addToken(IF)
+    of "nil": addToken(NIL)
+    of "or": addToken(OR)
+    of "print": addToken(PRINT)
+    of "return": addToken(RETURN)
+    of "super": addToken(SUPER)
+    of "this": addToken(THIS)
+    of "true": addToken(TRUE)
+    of "var": addToken(VAR)
+    of "while": addToken(WHILE)
+    else: addToken(IDENTIFIER)
 
 proc string() =
     while (peek() != '"' and not isAtEnd()):
@@ -128,6 +150,16 @@ proc number() =
 
     addNumber()
 
+proc isAlpha(character: char): bool =
+    return (character >= 'a' and character <= 'z') or (character >= 'A' and character <= 'Z') or character == '_'
+
+proc isAlphaNumeric(character: char): bool =
+    return isDigit(character) or isAlpha(character)
+
+proc identifier() =
+    while isAlphaNumeric(peek()): discard advance()
+    addIdentifier()
+    
 
 proc scanToken() =
     let character = advance()
@@ -174,6 +206,8 @@ proc scanToken() =
     else:
         if isDigit(character):
             number()
+        if isAlpha(character):
+            identifier() 
         else:
             return
 
@@ -190,5 +224,4 @@ proc scan*(s: string): TokenList =
         start = current
         scanToken()
         
-
     return tokens
