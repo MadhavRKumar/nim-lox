@@ -2,43 +2,6 @@ import std/parseutils
 
 import token
 
-type 
-    ExprType = enum
-        BINARY
-        GROUPING
-        NUM_LITERAL
-        STRING_LITERAL
-        UNARY
-
-    Expr = ref object
-        case exprType: ExprType
-        of BINARY:
-            left: Expr
-            binOperator: Token
-            right: Expr
-        of GROUPING:
-            expression: Expr
-        of NUM_LITERAL:
-            floatValue: float
-        of STRING_LITERAL:
-            stringValue: string
-        of UNARY:
-            operator: Token
-            operand: Expr
-
-proc `$`(e: Expr): string = 
-    case e.exprType:
-    of BINARY:
-        return "(\n\tleft:\n\t" & $e.left & ",\n\tbinOperator:\n\t" & $e.binOperator & ",\n\tright:\n\t" & $e.right & ")"
-    of GROUPING:
-        return "(\n\texpression:\n\t" & $e.expression & ")"
-    of NUM_LITERAL:
-        return "(floatValue: " & $e.floatValue & ")"
-    of STRING_LITERAL:
-        return "(stringValue: " & $e.stringValue  & ")"
-    of UNARY:
-        return "(\n\toperator:\n\t" & $e.operator & ",\n\toperand:\n\t" & $e.operand & ")"
-
 var 
     tokens: TokenList
     source: string
@@ -206,10 +169,6 @@ proc scan*(s: string): TokenList =
     tokens = TokenList(@[])  
 
     source = s
-
-    let expression = Expr(exprType: BINARY, left: Expr(exprType: UNARY, operator: Token(tokenType: MINUS, lexeme:"-"), operand: Expr(exprType: NUM_LITERAL, floatValue: 123)), binOperator: Token(tokenType: STAR, lexeme: "*"), right: Expr(exprType: GROUPING, expression: Expr(exprType: NUM_LITERAL, floatValue: 45.67))) 
-
-    echo expression
 
     while not isAtEnd():
         start = current

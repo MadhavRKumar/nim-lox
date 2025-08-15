@@ -1,8 +1,15 @@
 import std/syncio
+
+import token
 from scanner import nil 
+from parser import nil
+
+
 
 proc run(input: string) =
-    echo scanner.scan(input)
+    let tl = scanner.scan(input)
+    echo tl
+    echo parser.parse(tl)
 
 proc runFile(filename: string) =
     let script = readFile(filename)
