@@ -4,6 +4,8 @@ var
     tokenList: TokenList
     current = 0
 
+proc expression(): Expr
+
 proc peek(): Token =
     return tokenList[current]
 
@@ -26,6 +28,11 @@ proc check(t: TokenType): bool =
 
     return peek().tokenType == t
 
+proc consume(t: TokenType, message: string): Token =
+    if check(t): return advance()
+    raise newException(ValueError, "error")
+
+
 proc match(tokens: varargs[TokenType]): bool = 
     for t in items(tokens):
         if check(t):
@@ -35,19 +42,20 @@ proc match(tokens: varargs[TokenType]): bool =
     return false
 
 proc primary(): Expr =
-    if match(FALSE):
+    let t = advance()
+    case t.tokenType
+    of FALSE:
         return Expr(exprType: BOOL_LITERAL, boolValue: false)
-    elif match(TRUE):
+    of TRUE:
         return Expr(exprType: BOOL_LITERAL, boolValue: true)
-    elif match(NUMBER):
-        return Expr(exprType: NUM_LITERAL, floatValue: 1.0 )
-    elif match(STRING):
-        return Expr(exprType: STRING_LITERAL, stringValue: "string")
-    elif match(LEFT_PAREN):
-        return Expr(exprType: STRING_LITERAL, stringValue: "(")
-        # let expr = expression()
-        # # consume(RIGHT_PAREN, "Expect ')' after expression")
-        # return Exp(exprType: GROUPING, expression: expr) 
+    of NUMBER:
+        return Expr(exprType: NUM_LITERAL, floatValue: t.floatVal)
+    of STRING:
+        return Expr(exprType: STRING_LITERAL, stringValue: t.stringVal)
+    of LEFT_PAREN:
+        let expr = expression()
+        discard consume(RIGHT_PAREN, "Expect ')' after expression")
+        return Expr(exprType: GROUPING, expression: expr) 
     else:
         raise newException(ValueError, "error")
         

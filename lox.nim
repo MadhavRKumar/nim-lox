@@ -7,9 +7,7 @@ from parser import nil
 
 
 proc run(input: string) =
-    let tl = scanner.scan(input)
-    echo tl
-    echo parser.parse(tl)
+    echo parser.parse(scanner.scan(input))
 
 proc runFile(filename: string) =
     let script = readFile(filename)
