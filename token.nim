@@ -44,8 +44,9 @@ type
         case tokenType*: TokenType:
         of NUMBER:
             floatVal*: float
-        else:
+        of STRING:
             stringVal*: string
+        else:
         lexeme*: string
         line*: int
 
