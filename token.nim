@@ -41,14 +41,14 @@ type
         EOF
 
     Token* = object
+        lexeme*: string
+        line*: int
         case tokenType*: TokenType:
         of NUMBER:
             floatVal*: float
         of STRING:
             stringVal*: string
-        else:
-        lexeme*: string
-        line*: int
+        else: discard
 
     TokenList* = seq[Token]
 

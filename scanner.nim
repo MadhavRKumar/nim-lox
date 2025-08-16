@@ -174,5 +174,6 @@ proc scan*(s: string): TokenList =
         start = current
         scanToken()
 
+    addToken(EOF)
         
     return tokens

@@ -10,7 +10,7 @@ proc peek(): Token =
     return tokenList[current]
 
 proc isAtEnd(): bool =
-    return current >= tokenList.len
+    return peek().tokenType == EOF
 
 proc previous(): Token =
     return tokenList[current-1]
