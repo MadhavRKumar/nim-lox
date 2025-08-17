@@ -1,6 +1,7 @@
 import std/parseutils
 
 import token
+import error
 
 var 
     tokens: TokenList
@@ -156,10 +157,11 @@ proc scanToken() =
     else:
         if isDigit(character):
             number()
-        if isAlpha(character):
+        elif isAlpha(character):
             identifier() 
         else:
-            return
+            err(line, "Unexpected character: " & character)
+
 
 
 proc scan*(s: string): TokenList =

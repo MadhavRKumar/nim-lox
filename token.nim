@@ -92,5 +92,3 @@ proc `$`*(e: Expr): string =
         return "(boolValue: " & $e.boolValue  & ")"
     of UNARY:
         return "(\n\toperator:\n\t" & $e.operator & ",\n\toperand:\n\t" & $e.operand & ")"
-
-

@@ -1,13 +1,11 @@
-import std/syncio
-
 import token
 from scanner import nil 
 from parser import nil
 
-
-
 proc run(input: string) =
-    echo parser.parse(scanner.scan(input))
+    try: echo parser.parse(scanner.scan(input))
+    except ValueError: discard
+
 
 proc runFile(filename: string) =
     let script = readFile(filename)
@@ -27,9 +25,7 @@ proc runPrompt() =
 
 
 proc main(args: varargs[string, `$`]) =
-    let argLen = args.len
-
-    case argLen
+    case args.len 
     of 1:
         runFile(args[0])
     of 0:

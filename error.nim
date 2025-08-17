@@ -1,0 +1,15 @@
+import token
+
+proc err*(line: int, where: string, message: string) = 
+    let errMessage = "[line " & $line & "] Error" & where & ": " & message
+    writeLine(stderr, errMessage)
+
+proc err*(line: int, message: string) = 
+    err(line, "", message)
+    
+proc err*(token: Token, message: string) = 
+    case token.tokenType:
+    of EOF:
+        err(token.line, " at end", message)
+    else:
+        err(token.line, " at '" & token.lexeme & "'", message) 

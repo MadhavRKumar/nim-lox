@@ -1,4 +1,5 @@
 import token
+import error
 
 var 
     tokenList: TokenList
@@ -42,17 +43,22 @@ proc match(tokens: varargs[TokenType]): bool =
     return false
 
 proc primary(): Expr =
-    let t = advance()
+    let t = peek()
     case t.tokenType
     of FALSE:
+        discard advance()
         return Expr(exprType: BOOL_LITERAL, boolValue: false)
     of TRUE:
+        discard advance()
         return Expr(exprType: BOOL_LITERAL, boolValue: true)
     of NUMBER:
+        discard advance()
         return Expr(exprType: NUM_LITERAL, floatValue: t.floatVal)
     of STRING:
+        discard advance()
         return Expr(exprType: STRING_LITERAL, stringValue: t.stringVal)
     of LEFT_PAREN:
+        discard advance()
         let expr = expression()
         discard consume(RIGHT_PAREN, "Expect ')' after expression")
         return Expr(exprType: GROUPING, expression: expr) 
