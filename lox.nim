@@ -9,7 +9,7 @@ proc run(input: string) =
     try: expr = parser.parse(tokens)
     except parser.ParseError: return
 
-    echo expr
+    echo evaluate(expr)
 
 proc runFile(filename: string) =
     let script = readFile(filename)

@@ -26,6 +26,18 @@ type
 
     StringLiteral* = ref object of Literal
         stringValue*: string
+    
+    BaseType* = ref object of RootObj
+
+    NumericType* = ref object of BaseType
+        value: float
+
+    StringType* = ref object of BaseType
+        value: string
+
+    BoolType* = ref object of BaseType
+        value: bool
+
 
 method `$`*(e: Expr): string {.base.} = 
     raise newException(CatchableError, "Method without implementation override")
@@ -47,3 +59,73 @@ method `$`*(e: NumLiteral): string =
 
 method `$`*(e: StringLiteral): string =
     return "(stringValue: " & $e.stringValue  & ")"
+
+
+method `$`*(b: BaseType): string {.base.} =
+    raise newException(CatchableError, "Method not implemented")
+
+method `$`*(b: NumericType): string = $b.value
+
+method `$`*(b: StringType): string = b.value
+
+method `$`*(b: BoolType): string = $b.value
+
+method negate(b: BaseType): BaseType {.base.} = 
+    raise newException(CatchableError, "Method not implemented")
+
+method negate(b: NumericType): BaseType = NumericType(value: -b.value)   
+
+proc subtract(l, r: BaseType): BaseType  = 
+    if l of NumericType and r of NumericType:
+        return NumericType(value: NumericType(l).value - NumericType(r).value)
+
+proc divide(l, r: BaseType): BaseType  = 
+    if l of NumericType and r of NumericType:
+        return NumericType(value: NumericType(l).value / NumericType(r).value)
+
+proc multiply(l, r: BaseType): BaseType  = 
+    if l of NumericType and r of NumericType:
+        return NumericType(value: NumericType(l).value * NumericType(r).value)
+
+proc add(l, r: BaseType): BaseType  = 
+    if l of NumericType and r of NumericType:
+        return NumericType(value: NumericType(l).value + NumericType(r).value)
+    elif l of StringType and r of StringType:
+        return StringType(value: StringType(l).value & StringType(r).value)
+
+method evaluate*(e: Expr): BaseType {.base.} =  
+    raise newException(CatchableError, "Method not implemented")
+
+method evaluate*(e: BoolLiteral): BaseType = BoolType(value: e.boolValue)
+
+method evaluate*(e: NumLiteral): BaseType = NumericType(value: e.floatValue)
+
+method evaluate*(e: StringLiteral): BaseType = StringType(value: e.stringValue)
+
+method evaluate*(e: Grouping): BaseType = evaluate(e.expression)
+
+method evaluate*(e: Binary): BaseType =  
+    let
+        left = evaluate(e.left)
+        right = evaluate(e.right)
+
+    case e.binOperator.tokenType:
+    of MINUS:
+        return subtract(left, right)
+    of SLASH:
+        return divide(left, right)
+    of STAR:
+        return multiply(left, right)
+    of PLUS:
+        return add(left, right)
+    else:
+        return nil
+
+method evaluate*(e: Unary): BaseType =
+    let operand = evaluate(e.operand)
+    case e.operator.tokenType:
+    of MINUS:
+       return negate(operand) 
+    else:
+        return nil
+
