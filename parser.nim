@@ -1,5 +1,6 @@
 import token
 import error
+import expression as e
 
 type ParseError* = object of CatchableError 
 
