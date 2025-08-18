@@ -54,21 +54,21 @@ proc primary(): Expr =
     case t.tokenType
     of FALSE:
         discard advance()
-        return Expr(exprType: BOOL_LITERAL, boolValue: false)
+        return BoolLiteral(boolValue: false)
     of TRUE:
         discard advance()
-        return Expr(exprType: BOOL_LITERAL, boolValue: true)
+        return BoolLiteral(boolValue: true)
     of NUMBER:
         discard advance()
-        return Expr(exprType: NUM_LITERAL, floatValue: t.floatVal)
+        return NumLiteral(floatValue: t.floatVal)
     of STRING:
         discard advance()
-        return Expr(exprType: STRING_LITERAL, stringValue: t.stringVal)
+        return StringLiteral(stringValue: t.stringVal)
     of LEFT_PAREN:
         discard advance()
         let expr = expression()
         discard consume(RIGHT_PAREN, "Expect ')' after expression")
-        return Expr(exprType: GROUPING, expression: expr) 
+        return Grouping(expression: expr) 
     else:
         raiseParseError(t, "Expect expression.")
         
@@ -78,7 +78,7 @@ proc unary(): Expr =
         let 
             operator = previous()
             operand = unary()
-        return Expr(exprType: Unary, operator: operator, operand: operand) 
+        return Unary(operator: operator, operand: operand) 
     return primary()
 
 proc factor(): Expr =
@@ -89,7 +89,7 @@ proc factor(): Expr =
         operator = previous()
         right = unary()
 
-       expr = Expr(exprType: BINARY,  left: expr, binOperator: operator, right: right) 
+       expr = Binary(left: expr, binOperator: operator, right: right) 
 
     return expr
 
@@ -103,7 +103,7 @@ proc term(): Expr =
         operator = previous()
         right = factor()
 
-       expr = Expr(exprType: BINARY,  left: expr, binOperator: operator, right: right) 
+       expr = Binary(left: expr, binOperator: operator, right: right) 
 
     return expr
     
@@ -116,7 +116,7 @@ proc comparison(): Expr =
         operator = previous()
         right = term()
 
-       expr = Expr(exprType: BINARY,  left: expr, binOperator: operator, right: right) 
+       expr = Binary(left: expr, binOperator: operator, right: right) 
 
     return expr
 
@@ -129,7 +129,7 @@ proc expression(): Expr =
         operator = previous()
         right = comparison()
 
-       expr = Expr(exprType: BINARY,  left: expr, binOperator: operator, right: right) 
+       expr = Binary(left: expr, binOperator: operator, right: right) 
 
     return expr
 

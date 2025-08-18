@@ -1,43 +1,49 @@
 import token
 
 type
-    ExprType* = enum
-        BINARY
-        GROUPING
-        BOOL_LITERAL
-        NUM_LITERAL
-        STRING_LITERAL
-        UNARY
 
-    Expr* = ref object
-        case exprType*: ExprType
-        of BINARY:
-            left*: Expr
-            binOperator*: Token
-            right*: Expr
-        of GROUPING:
-            expression*: Expr
-        of BOOL_LITERAL:
-            boolValue*: bool
-        of NUM_LITERAL:
-            floatValue*: float
-        of STRING_LITERAL:
-            stringValue*: string
-        of UNARY:
-            operator*: Token
-            operand*: Expr
+    Expr* = ref object of RootObj
 
-proc `$`*(e: Expr): string = 
-    case e.exprType:
-    of BINARY:
-        return "(\n\tleft:\n\t" & $e.left & ",\n\tbinOperator:\n\t" & $e.binOperator & ",\n\tright:\n\t" & $e.right & ")"
-    of GROUPING:
-        return "(\n\texpression:\n\t" & $e.expression & ")"
-    of NUM_LITERAL:
-        return "(floatValue: " & $e.floatValue & ")"
-    of STRING_LITERAL:
-        return "(stringValue: " & $e.stringValue  & ")"
-    of BOOL_LITERAL:
-        return "(boolValue: " & $e.boolValue  & ")"
-    of UNARY:
-        return "(\n\toperator:\n\t" & $e.operator & ",\n\toperand:\n\t" & $e.operand & ")"
+    Unary* = ref object of Expr
+        operator*: Token
+        operand*: Expr
+
+    Binary* = ref object of Expr
+        left*: Expr
+        binOperator*: Token
+        right*: Expr
+
+    Grouping* = ref object of Expr
+        expression*: Expr
+
+    Literal* = ref object of Expr
+
+    BoolLiteral* = ref object of Literal 
+        boolValue*: bool
+    
+    NumLiteral* = ref object of Literal
+        floatValue*: float
+
+    StringLiteral* = ref object of Literal
+        stringValue*: string
+
+method `$`*(e: Expr): string {.base.} = 
+    raise newException(CatchableError, "Method without implementation override")
+
+method `$`*(e: Binary): string =  
+    return "(\n\tleft:\n\t" & $e.left & ",\n\tbinOperator:\n\t" & $e.binOperator & ",\n\tright:\n\t" & $e.right & ")"
+
+method `$`*(e: Unary): string =
+    return "(\n\toperator:\n\t" & $e.operator & ",\n\toperand:\n\t" & $e.operand & ")"
+
+method `$`*(e: Grouping): string =
+    return "(\n\texpression:\n\t" & $e.expression & ")"
+
+method `$`*(e: BoolLiteral): string =
+    return "(boolValue: " & $e.boolValue  & ")"
+
+method `$`*(e: NumLiteral): string =
+    return "(floatValue: " & $e.floatValue & ")"
+
+method `$`*(e: StringLiteral): string =
+    return "(stringValue: " & $e.stringValue  & ")"

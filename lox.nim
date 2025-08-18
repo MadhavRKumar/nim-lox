@@ -11,7 +11,6 @@ proc run(input: string) =
 
     echo expr
 
-
 proc runFile(filename: string) =
     let script = readFile(filename)
     run(script)
