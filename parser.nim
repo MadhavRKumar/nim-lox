@@ -1,9 +1,15 @@
 import token
 import error
 
+type ParseError* = object of CatchableError 
+
 var 
     tokenList: TokenList
     current = 0
+
+proc raiseParseError(token: Token, message: string) = 
+    err(token, message)
+    raise newException(ParseError, message)
 
 proc expression(): Expr
 
@@ -31,7 +37,7 @@ proc check(t: TokenType): bool =
 
 proc consume(t: TokenType, message: string): Token =
     if check(t): return advance()
-    raise newException(ValueError, "error")
+    raiseParseError(peek(), message)
 
 
 proc match(tokens: varargs[TokenType]): bool = 
@@ -63,7 +69,7 @@ proc primary(): Expr =
         discard consume(RIGHT_PAREN, "Expect ')' after expression")
         return Expr(exprType: GROUPING, expression: expr) 
     else:
-        raise newException(ValueError, "error")
+        raiseParseError(t, "Expect expression.")
         
 
 proc unary(): Expr =
@@ -129,5 +135,5 @@ proc expression(): Expr =
 proc parse*(tl: TokenList): Expr = 
     current = 0
     tokenList = tl
-    return expression()
+    expression()
  

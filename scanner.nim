@@ -82,7 +82,9 @@ proc string() =
             inc(line)
         discard advance()
 
-    if isAtEnd(): return 
+    if isAtEnd(): 
+        err(line, "Unterminated string")
+        return
 
     discard advance()
 

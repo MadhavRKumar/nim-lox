@@ -3,8 +3,13 @@ from scanner import nil
 from parser import nil
 
 proc run(input: string) =
-    try: echo parser.parse(scanner.scan(input))
-    except ValueError: discard
+    let tokens =  scanner.scan(input)
+    var expr: Expr
+
+    try: expr = parser.parse(tokens)
+    except parser.ParseError: return
+
+    echo expr
 
 
 proc runFile(filename: string) =
