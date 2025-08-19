@@ -30,6 +30,8 @@ type
     
     BaseType* = ref object of RootObj
 
+    NilType* = ref object of BaseType
+
     NumericType* = ref object of BaseType
         value: float
 
@@ -78,6 +80,15 @@ method negate(b: BaseType): BaseType {.base.} =
     raise newException(CatchableError, "Method not implemented")
 
 method negate(b: NumericType): BaseType = NumericType(value: -b.value)   
+
+method notTruthy(b: BaseType): BoolType {.base.} = 
+    return BoolType(value: true)
+
+method notTruthy(b: NilType): BoolType = 
+    return BoolType(value: false)
+
+method notTruthy(b: BoolType): BoolType = 
+    return BoolType(value: not b.value)
 
 proc subtract(l, r: BaseType): BaseType  = 
     if l of NumericType and r of NumericType:
@@ -129,7 +140,9 @@ method evaluate*(e: Unary): BaseType =
     let operand = evaluate(e.operand)
     case e.operator.tokenType:
     of MINUS:
-       return negate(operand) 
+        return negate(operand) 
+    of BANG:
+        return notTruthy(operand) 
     else:
         return nil
 
