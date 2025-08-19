@@ -108,6 +108,25 @@ proc add(l, r: BaseType): BaseType  =
     else:
         return StringType(value: $l & $r)
 
+proc greater(l, r: BaseType): BoolType =
+    if l of NumericType and r of NumericType:
+        return BoolType(value: NumericType(l).value > NumericType(r).value)
+
+proc greaterOrEqual(l, r: BaseType): BoolType =
+    if l of NumericType and r of NumericType:
+        return BoolType(value: NumericType(l).value >= NumericType(r).value)
+
+proc equal(l, r: BaseType): BoolType = 
+    if l of NumericType and r of NumericType:
+        return BoolType(value: NumericType(l).value == NumericType(r).value)
+    elif l of StringType and r of StringType:
+        return BoolType(value: StringType(l).value == StringType(r).value)
+    elif l of BoolType and r of BoolType:
+        return BoolType(value: BoolType(l).value == BoolType(r).value)
+    else:
+        return BoolType(value: false)
+    
+    
 method evaluate*(e: Expr): BaseType {.base.} =  
     raise newException(CatchableError, "Method not implemented")
 
@@ -125,6 +144,18 @@ method evaluate*(e: Binary): BaseType =
         right = evaluate(e.right)
 
     case e.binOperator.tokenType:
+    of GREATER:
+        return greater(left, right)
+    of GREATER_EQUAL:
+        return greaterOrEqual(left, right)
+    of LESS:
+        return greater(right, right)
+    of LESS_EQUAL:
+        return greaterOrEqual(right, left)
+    of EQUAL_EQUAL:
+        return equal(left, right)
+    of BANG_EQUAL:
+        return notTruthy(equal(left, right))
     of MINUS:
         return subtract(left, right)
     of SLASH:
