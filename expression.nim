@@ -1,4 +1,5 @@
 import token
+import strutils
 
 type
 
@@ -64,7 +65,10 @@ method `$`*(e: StringLiteral): string =
 method `$`*(b: BaseType): string {.base.} =
     raise newException(CatchableError, "Method not implemented")
 
-method `$`*(b: NumericType): string = $b.value
+method `$`*(b: NumericType): string = 
+    if ($b.value).endsWith(".0"):
+        return $int(b.value)
+    return $b.value
 
 method `$`*(b: StringType): string = b.value
 
@@ -90,8 +94,8 @@ proc multiply(l, r: BaseType): BaseType  =
 proc add(l, r: BaseType): BaseType  = 
     if l of NumericType and r of NumericType:
         return NumericType(value: NumericType(l).value + NumericType(r).value)
-    elif l of StringType and r of StringType:
-        return StringType(value: StringType(l).value & StringType(r).value)
+    else:
+        return StringType(value: $l & $r)
 
 method evaluate*(e: Expr): BaseType {.base.} =  
     raise newException(CatchableError, "Method not implemented")
