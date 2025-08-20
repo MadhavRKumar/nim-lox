@@ -1,15 +1,16 @@
 import expression
+import statement
 from scanner import nil 
 from parser import nil
 
 proc run(input: string) =
     let tokens =  scanner.scan(input)
-    var expr: Expr
+    var statments: seq[Stmt]
 
-    try: expr = parser.parse(tokens)
+    try: statments = parser.parse(tokens)
     except parser.ParseError: return
 
-    echo evaluate(expr)
+    interpret(statments)
 
 proc runFile(filename: string) =
     let script = readFile(filename)

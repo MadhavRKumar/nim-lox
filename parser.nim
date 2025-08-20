@@ -1,6 +1,7 @@
 import token
 import error
 import expression as e
+import statement
 
 type ParseError* = object of CatchableError 
 
@@ -133,8 +134,30 @@ proc expression(): Expr =
 
     return expr
 
-proc parse*(tl: TokenList): Expr = 
+proc expressionStmt(): Stmt =
+    let expr = expression()
+    discard consume(SEMICOLON, "Expect ';' after expression.")
+    return newExpressionStmt(expr)
+    
+
+proc printStmt(): Stmt =
+    let expr = expression()
+    discard consume(SEMICOLON, "Expect ';' after value.")
+    return newPrintStmt(expr)
+
+
+proc statement(): Stmt =
+    if (match(PRINT)): return printStmt()
+
+    return expressionStmt()
+
+proc parse*(tl: TokenList): seq[Stmt] = 
     current = 0
     tokenList = tl
-    expression()
+    var statements: seq[Stmt]
+
+    while(not isAtEnd()):
+        statements.add(statement())
+
+    return statements
  
