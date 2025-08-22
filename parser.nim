@@ -65,6 +65,9 @@ proc primary(): Expr =
     of STRING:
         discard advance()
         return StringLiteral(stringValue: t.stringVal)
+    of IDENTIFIER:
+        discard advance()
+        return newVariable(t)
     of LEFT_PAREN:
         discard advance()
         let expr = expression()
@@ -151,13 +154,30 @@ proc statement(): Stmt =
 
     return expressionStmt()
 
+proc varDeclaration(): Stmt = 
+    let name = consume(IDENTIFIER, "Expect variable name")
+    var initializer: Expr
+
+    if(match(EQUAL)): initializer = expression()
+
+    discard consume(SEMICOLON, "Expect ';' after value.")
+
+    return newVarStmt(name, initializer)
+    
+
+proc declaration(): Stmt =
+    if (match(VAR)):return varDeclaration()
+
+    return statement()
+    
+
 proc parse*(tl: TokenList): seq[Stmt] = 
     current = 0
     tokenList = tl
     var statements: seq[Stmt]
 
     while(not isAtEnd()):
-        statements.add(statement())
+        statements.add(declaration())
 
     return statements
  

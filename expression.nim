@@ -28,7 +28,10 @@ type
 
     StringLiteral* = ref object of Literal
         stringValue*: string
-    
+
+    Variable* = ref object of Expr
+        name: Token
+
     BaseType* = ref object of RootObj
 
     NilType* = ref object of BaseType
@@ -45,6 +48,9 @@ type
     RuntimeError* = object of CatchableError
 
     MethodNotImplementedError = object of CatchableError
+
+
+proc newVariable*(name: Token): Variable = Variable(name: name)
 
 proc raiseRuntimeError(token: Token, message: string) =
     err(token, message)
