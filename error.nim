@@ -1,4 +1,5 @@
 import token
+import expression
 
 proc err*(line: int, where: string, message: string) = 
     let errMessage = "[line " & $line & "] Error" & where & ": " & message
@@ -13,3 +14,4 @@ proc err*(token: Token, message: string) =
         err(token.line, " at end", message)
     else:
         err(token.line, " at '" & token.lexeme & "'", message) 
+

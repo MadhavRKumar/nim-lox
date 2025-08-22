@@ -9,8 +9,9 @@ proc run(input: string) =
 
     try: statments = parser.parse(tokens)
     except parser.ParseError: return
-
-    interpret(statments)
+    
+    try: interpret(statments)
+    except RuntimeError: return 
 
 proc runFile(filename: string) =
     let script = readFile(filename)

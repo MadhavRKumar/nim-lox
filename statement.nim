@@ -1,4 +1,6 @@
+import error
 import expression
+
 type
     StmtType = enum
         PRINT,
@@ -25,4 +27,6 @@ proc execute*(stmt: Stmt) =
 proc interpret*(statements: seq[Stmt]) =
     for stmt in items(statements):
         execute(stmt)
+        
+            
 

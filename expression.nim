@@ -1,5 +1,6 @@
 import token
 import strutils
+import error
 
 type
 
@@ -41,9 +42,19 @@ type
     BoolType* = ref object of BaseType
         value: bool
 
+    RuntimeError* = object of CatchableError
+
+    MethodNotImplementedError = object of CatchableError
+
+proc raiseRuntimeError(token: Token, message: string) =
+    err(token, message)
+    raise newException(RuntimeError, message)
+
+proc raiseMethoNotImplementedError(message: string) =
+    raise newException(MethodNotImplementedError, message)
 
 method `$`*(e: Expr): string {.base.} = 
-    raise newException(CatchableError, "Method without implementation override")
+    raiseMethoNotImplementedError("Unsupported expression type for `$`")
 
 method `$`*(e: Binary): string =  
     return "(\n\tleft:\n\t" & $e.left & ",\n\tbinOperator:\n\t" & $e.binOperator & ",\n\tright:\n\t" & $e.right & ")"
@@ -65,7 +76,7 @@ method `$`*(e: StringLiteral): string =
 
 
 method `$`*(b: BaseType): string {.base.} =
-    raise newException(CatchableError, "Method not implemented")
+    raiseMethoNotImplementedError("Unsupported type for `$`")
 
 method `$`*(b: NumericType): string = 
     if ($b.value).endsWith(".0"):
@@ -77,7 +88,7 @@ method `$`*(b: StringType): string = b.value
 method `$`*(b: BoolType): string = $b.value
 
 method negate(b: BaseType): BaseType {.base.} = 
-    raise newException(CatchableError, "Method not implemented")
+    raiseMethoNotImplementedError("Unsupported type for `-`")
 
 method negate(b: NumericType): BaseType = NumericType(value: -b.value)   
 
@@ -93,14 +104,20 @@ method notTruthy(b: BoolType): BoolType =
 proc subtract(l, r: BaseType): BaseType  = 
     if l of NumericType and r of NumericType:
         return NumericType(value: NumericType(l).value - NumericType(r).value)
+    else:
+        raiseMethoNotImplementedError("Operands must be numbers")
 
 proc divide(l, r: BaseType): BaseType  = 
     if l of NumericType and r of NumericType:
         return NumericType(value: NumericType(l).value / NumericType(r).value)
+    else:
+        raiseMethoNotImplementedError("Operands must be numbers")
 
 proc multiply(l, r: BaseType): BaseType  = 
     if l of NumericType and r of NumericType:
         return NumericType(value: NumericType(l).value * NumericType(r).value)
+    else:
+        raiseMethoNotImplementedError("Operands must be numbers")
 
 proc add(l, r: BaseType): BaseType  = 
     if l of NumericType and r of NumericType:
@@ -111,10 +128,14 @@ proc add(l, r: BaseType): BaseType  =
 proc greater(l, r: BaseType): BoolType =
     if l of NumericType and r of NumericType:
         return BoolType(value: NumericType(l).value > NumericType(r).value)
+    else:
+        raiseMethoNotImplementedError("Both operands must be numbers")
 
 proc greaterOrEqual(l, r: BaseType): BoolType =
     if l of NumericType and r of NumericType:
         return BoolType(value: NumericType(l).value >= NumericType(r).value)
+    else:
+        raiseMethoNotImplementedError("Both operands must be numbers")
 
 proc equal(l, r: BaseType): BoolType = 
     if l of NumericType and r of NumericType:
@@ -124,11 +145,11 @@ proc equal(l, r: BaseType): BoolType =
     elif l of BoolType and r of BoolType:
         return BoolType(value: BoolType(l).value == BoolType(r).value)
     else:
-        return BoolType(value: false)
+        return BoolType(value: false) # different types are never equal 
     
     
 method evaluate*(e: Expr): BaseType {.base.} =  
-    raise newException(CatchableError, "Method not implemented")
+    raiseMethoNotImplementedError("Unsupported expression type for evaluate")
 
 method evaluate*(e: BoolLiteral): BaseType = BoolType(value: e.boolValue)
 
@@ -143,29 +164,32 @@ method evaluate*(e: Binary): BaseType =
         left = evaluate(e.left)
         right = evaluate(e.right)
 
-    case e.binOperator.tokenType:
-    of GREATER:
-        return greater(left, right)
-    of GREATER_EQUAL:
-        return greaterOrEqual(left, right)
-    of LESS:
-        return greater(right, right)
-    of LESS_EQUAL:
-        return greaterOrEqual(right, left)
-    of EQUAL_EQUAL:
-        return equal(left, right)
-    of BANG_EQUAL:
-        return notTruthy(equal(left, right))
-    of MINUS:
-        return subtract(left, right)
-    of SLASH:
-        return divide(left, right)
-    of STAR:
-        return multiply(left, right)
-    of PLUS:
-        return add(left, right)
-    else:
-        return nil
+    try:
+        case e.binOperator.tokenType:
+        of GREATER:
+            return greater(left, right)
+        of GREATER_EQUAL:
+            return greaterOrEqual(left, right)
+        of LESS:
+            return greater(right, right)
+        of LESS_EQUAL:
+            return greaterOrEqual(right, left)
+        of EQUAL_EQUAL:
+            return equal(left, right)
+        of BANG_EQUAL:
+            return notTruthy(equal(left, right))
+        of MINUS:
+            return subtract(left, right)
+        of SLASH:
+            return divide(left, right)
+        of STAR:
+            return multiply(left, right)
+        of PLUS:
+            return add(left, right)
+        else:
+            return nil
+    except MethodNotImplementedError: 
+        raiseRuntimeError(e.binOperator, getCurrentExceptionMsg())
 
 method evaluate*(e: Unary): BaseType =
     let operand = evaluate(e.operand)
