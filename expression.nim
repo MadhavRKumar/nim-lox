@@ -107,8 +107,12 @@ proc subtract(l, r: BaseType): BaseType  =
     else:
         raiseMethoNotImplementedError("Operands must be numbers")
 
+proc checkDivideByZero(r: NumericType) =
+    if r.value == 0: raise newException(RuntimeError, "Cannot divide by 0")
+    
 proc divide(l, r: BaseType): BaseType  = 
     if l of NumericType and r of NumericType:
+        checkDivideByZero(NumericType(r))
         return NumericType(value: NumericType(l).value / NumericType(r).value)
     else:
         raiseMethoNotImplementedError("Operands must be numbers")
@@ -188,7 +192,7 @@ method evaluate*(e: Binary): BaseType =
             return add(left, right)
         else:
             return nil
-    except MethodNotImplementedError: 
+    except CatchableError: 
         raiseRuntimeError(e.binOperator, getCurrentExceptionMsg())
 
 method evaluate*(e: Unary): BaseType =
