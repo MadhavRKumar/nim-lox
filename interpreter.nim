@@ -66,7 +66,6 @@ method evaluate*(e: Unary): BaseType =
 
 proc executeVarStmt(name: Token, initializer: Expr) =
     var value: BaseType
-
     value = newNilType()
 
     if initializer != nil: value = evaluate(initializer)

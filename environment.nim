@@ -17,6 +17,10 @@ proc define*(env: var Environment, name: Token, value: BaseType) =
 proc assign*(env: var Environment, name: Token, value: BaseType ) =
     if not env.values.hasKey(name.lexeme): raiseRuntimeError(name, "Undefined variable '" & name.lexeme & "'.") 
 
+    if env.enclosing != nil: 
+        env.enclosing.assign(name, value) 
+        return
+
     env.values[name.lexeme] = value
 
 proc get*(env: Environment, name: Token): BaseType = 
