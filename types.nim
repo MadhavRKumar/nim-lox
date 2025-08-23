@@ -23,6 +23,8 @@ proc newBoolType*(value: bool): BoolType = BoolType(value: value)
 method `$`*(b: BaseType): string {.base.} =
     raiseMethoNotImplementedError("Unsupported type for `$`")
 
+method `$`*(b: NilType): string = "nil"
+
 method `$`*(b: NumericType): string = 
     if ($b.value).endsWith(".0"):
         return $int(b.value)

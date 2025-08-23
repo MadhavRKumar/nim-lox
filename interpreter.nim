@@ -17,6 +17,8 @@ proc raiseRuntimeError(token: Token, message: string) =
 method evaluate*(e: Expr): BaseType {.base.} =  
     raiseMethoNotImplementedError("Unsupported expression type for evaluate")
 
+method evaluate*(e: Assign): BaseType = env.define(e.name, evaluate(e.value))
+
 method evaluate*(e: Variable): BaseType = env.get(e.name)
 
 method evaluate*(e: BoolLiteral): BaseType = newBoolType(e.boolValue)

@@ -124,8 +124,7 @@ proc comparison(): Expr =
 
     return expr
 
-
-proc expression(): Expr = 
+proc equality(): Expr = 
     var expr = comparison()
 
     while match(BANG_EQUAL, EQUAL_EQUAL):
@@ -136,6 +135,21 @@ proc expression(): Expr =
        expr = Binary(left: expr, binOperator: operator, right: right) 
 
     return expr
+
+proc assignment(): Expr =
+    var expr = equality()
+    if match(EQUAL):
+        let
+            equals = previous()
+            value = assignment()
+
+        if expr of Variable: 
+            return newAssign(Variable(expr).name, value)
+
+    return expr
+
+
+proc expression(): Expr = assignment() 
 
 proc expressionStmt(): Stmt =
     let expr = expression()

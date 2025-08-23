@@ -8,6 +8,13 @@ type
         operator*: Token
         operand*: Expr
 
+    Assign* = ref object of Expr
+        name*: Token
+        value*: Expr
+
+    Variable* = ref object of Expr
+        name*: Token
+
     Binary* = ref object of Expr
         left*: Expr
         binOperator*: Token
@@ -27,9 +34,7 @@ type
     StringLiteral* = ref object of Literal
         stringValue*: string
 
-    Variable* = ref object of Expr
-        name*: Token
-
+proc newAssign*(name: Token, value: Expr): Assign = Assign(name: name, value: value)
 
 proc newVariable*(name: Token): Variable = Variable(name: name)
 
