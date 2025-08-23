@@ -164,9 +164,23 @@ proc printStmt(): Stmt =
     discard consume(SEMICOLON, "Expect ';' after value.")
     return newPrintStmt(expr)
 
+proc declaration(): Stmt
+
+proc blck(): seq[Stmt] =
+    var statements: seq[Stmt]
+
+    while(not check(TokenType.RIGHT_BRACE) and not isAtEnd()):
+       statements.add(declaration()) 
+
+    discard consume(RIGHT_BRACE, "Expect '}' after block.")
+
+    return statements
+
 
 proc statement(): Stmt =
     if (match(TokenType.PRINT)): return printStmt()
+    if (match(TokenType.LEFT_BRACE)): return newBlockStmt(blck())
+
 
     return expressionStmt()
 

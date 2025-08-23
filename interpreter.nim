@@ -72,6 +72,17 @@ proc executeVarStmt(name: Token, initializer: Expr) =
 
     env.define(name, value)
 
+proc execute*(stmt: Stmt) 
+
+proc executeBlockStmt(statements: seq[Stmt], curEnv: Environment) =
+    var previousEnv = env
+    try:
+        env = curEnv
+        for stmt in items(statements):
+            execute(stmt)
+    finally: 
+        env = previousEnv
+
 proc execute*(stmt: Stmt) = 
     case stmt.stmtType:
     of StmtType.PRINT:
@@ -79,6 +90,7 @@ proc execute*(stmt: Stmt) =
     of StmtType.EXPRESSION:
         discard evaluate(stmt.expression)
     of StmtType.VAR: executeVarStmt(stmt.name, stmt.initializer)
+    of StmtType.BLOCK: executeBlockStmt(stmt.statements, newEnvironment())
 
 proc interpret*(statements: seq[Stmt]) =
     for stmt in items(statements):
