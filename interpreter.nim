@@ -5,14 +5,7 @@ import statement
 import token
 import types
 
-type
-    RuntimeError* = object of CatchableError
-
 var env = newEnvironment() 
-
-proc raiseRuntimeError(token: Token, message: string) =
-    err(token, message)
-    raise newException(RuntimeError, message)
 
 method evaluate*(e: Expr): BaseType {.base.} =  
     raiseMethoNotImplementedError("Unsupported expression type for evaluate")

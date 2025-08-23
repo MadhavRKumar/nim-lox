@@ -2,6 +2,8 @@ import token
 
 type
     MethodNotImplementedError* = object of CatchableError
+    RuntimeError* = object of CatchableError
+
 
 proc raiseMethoNotImplementedError*(message: string) =
     raise newException(MethodNotImplementedError, message)
@@ -20,3 +22,6 @@ proc err*(token: Token, message: string) =
     else:
         err(token.line, " at '" & token.lexeme & "'", message) 
 
+proc raiseRuntimeError*(token: Token, message: string) =
+    err(token, message)
+    raise newException(RuntimeError, message)

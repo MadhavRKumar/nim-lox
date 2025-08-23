@@ -146,6 +146,8 @@ proc assignment(): Expr =
         if expr of Variable: 
             return newAssign(Variable(expr).name, value)
 
+        err(equals, "Invalid assignment target.")
+
     return expr
 
 

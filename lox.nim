@@ -1,3 +1,4 @@
+import error
 import interpreter
 import statement
 from scanner import nil 
