@@ -10,7 +10,10 @@ var env = newEnvironment()
 method evaluate*(e: Expr): BaseType {.base.} =  
     raiseMethoNotImplementedError("Unsupported expression type for evaluate")
 
-method evaluate*(e: Assign): BaseType = env.assign(e.name, evaluate(e.value))
+method evaluate*(e: Assign): BaseType = 
+    let value = evaluate(e.value)
+    env.assign(e.name, value)
+    return value
 
 method evaluate*(e: Variable): BaseType = env.get(e.name)
 
@@ -26,7 +29,6 @@ method evaluate*(e: Binary): BaseType =
     let
         left = evaluate(e.left)
         right = evaluate(e.right)
-
     try:
         case e.binOperator.tokenType:
         of GREATER:
@@ -86,7 +88,7 @@ proc executeBlockStmt(statements: seq[Stmt], curEnv: Environment) =
 proc execute*(stmt: Stmt) = 
     case stmt.stmtType:
     of StmtType.PRINT:
-       echo evaluate(stmt.printExpr) 
+        echo evaluate(stmt.printExpr) 
     of StmtType.EXPRESSION:
         discard evaluate(stmt.expression)
     of StmtType.VAR: executeVarStmt(stmt.name, stmt.initializer)

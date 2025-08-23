@@ -14,7 +14,7 @@ proc newEnvironment*(): Environment = Environment(values: initTable[string, Base
 proc define*(env: var Environment, name: Token, value: BaseType) =
     env.values[name.lexeme] = value
 
-proc assign*(env: var Environment, name: Token, value: BaseType ) =
+proc assign*(env: var Environment, name: Token, value: BaseType) =
     if not env.values.hasKey(name.lexeme): raiseRuntimeError(name, "Undefined variable '" & name.lexeme & "'.") 
 
     if env.enclosing != nil: 

@@ -8,12 +8,22 @@ from parser import nil
 
 proc run(input: string) =
     let tokens =  scanner.scan(input)
-    var statments: seq[Stmt]
+    var statements: seq[Stmt]
 
-    try: statments = parser.parse(tokens)
+    try: statements = parser.parse(tokens)
     except parser.ParseError: return
     
-    try: interpret(statments)
+    try: interpret(statements)
+    except RuntimeError: return 
+
+proc runREPL(input: string) =
+    let tokens =  scanner.scan(input)
+    var statements: seq[Stmt]
+
+    try: statements = parser.parseREPL(tokens)
+    except parser.ParseError: return
+    
+    try: interpret(statements)
     except RuntimeError: return 
 
 proc runFile(filename: string) =
@@ -27,7 +37,7 @@ proc runPrompt() =
             let input = readLine(stdin)
             if input == "exit":
                 break
-            run(input)
+            runREPL(input)
         except EOFError:
             # if EOFError, we hit ctrl+D so exit
             break

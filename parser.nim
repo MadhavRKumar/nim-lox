@@ -9,8 +9,7 @@ var
     tokenList: TokenList
     current = 0
 
-proc raiseParseError(token: Token, message: string) = 
-    err(token, message)
+proc raiseParseError(message: string) = 
     raise newException(ParseError, message)
 
 proc expression(): Expr
@@ -39,7 +38,7 @@ proc check(t: TokenType): bool =
 
 proc consume(t: TokenType, message: string): Token =
     if check(t): return advance()
-    raiseParseError(peek(), message)
+    raiseParseError(message)
 
 
 proc match(tokens: varargs[TokenType]): bool = 
@@ -74,7 +73,7 @@ proc primary(): Expr =
         discard consume(RIGHT_PAREN, "Expect ')' after expression")
         return Grouping(expression: expr) 
     else:
-        raiseParseError(t, "Expect expression.")
+        raiseParseError("Expect expression.")
         
 
 proc unary(): Expr =
@@ -181,7 +180,6 @@ proc statement(): Stmt =
     if (match(TokenType.PRINT)): return printStmt()
     if (match(TokenType.LEFT_BRACE)): return newBlockStmt(blck())
 
-
     return expressionStmt()
 
 proc varDeclaration(): Stmt = 
@@ -225,4 +223,23 @@ proc parse*(tl: TokenList): seq[Stmt] =
         statements.add(declaration())
 
     return statements
- 
+
+proc parseREPL*(tl: TokenList): seq[Stmt]  =
+    current = 0
+    tokenList = tl
+    var statements: seq[Stmt]
+
+    while(not isAtEnd()):
+        try: 
+            statements.add(declaration())
+        except ParseError as pe:
+            current = 0
+            try: 
+                return @[newPrintStmt(expression())]
+            except ParseError:
+                # raise original exception if expression fails
+                err(peek(), pe.msg)
+                raise pe
+
+
+    return statements

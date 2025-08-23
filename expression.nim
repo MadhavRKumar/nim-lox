@@ -38,9 +38,14 @@ proc newAssign*(name: Token, value: Expr): Assign = Assign(name: name, value: va
 
 proc newVariable*(name: Token): Variable = Variable(name: name)
 
-
 method `$`*(e: Expr): string {.base.} = 
     raiseMethoNotImplementedError("Unsupported expression type for `$`")
+
+method `$`*(v: Variable): string = 
+    return $v.name
+    
+method `$`*(a: Assign): string = 
+    return $a.value
 
 method `$`*(e: Binary): string =  
     return "(\n\tleft:\n\t" & $e.left & ",\n\tbinOperator:\n\t" & $e.binOperator & ",\n\tright:\n\t" & $e.right & ")"
