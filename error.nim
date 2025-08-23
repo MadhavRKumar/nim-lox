@@ -1,5 +1,10 @@
 import token
-import expression
+
+type
+    MethodNotImplementedError* = object of CatchableError
+
+proc raiseMethoNotImplementedError*(message: string) =
+    raise newException(MethodNotImplementedError, message)
 
 proc err*(line: int, where: string, message: string) = 
     let errMessage = "[line " & $line & "] Error" & where & ": " & message

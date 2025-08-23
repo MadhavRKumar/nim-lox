@@ -1,0 +1,98 @@
+import error
+import strutils
+
+type
+    BaseType* = ref object of RootObj
+
+    NilType* = ref object of BaseType
+
+    NumericType* = ref object of BaseType
+        value: float
+
+    StringType* = ref object of BaseType
+        value: string
+
+    BoolType* = ref object of BaseType
+        value: bool
+
+proc newNilType*(): NilType = NilType()
+proc newNumericType*(value: float): NumericType = NumericType(value: value)
+proc newStringType*(value: string): StringType = StringType(value: value)
+proc newBoolType*(value: bool): BoolType = BoolType(value: value)
+
+method `$`*(b: BaseType): string {.base.} =
+    raiseMethoNotImplementedError("Unsupported type for `$`")
+
+method `$`*(b: NumericType): string = 
+    if ($b.value).endsWith(".0"):
+        return $int(b.value)
+    return $b.value
+
+method `$`*(b: StringType): string = b.value
+
+method `$`*(b: BoolType): string = $b.value
+
+method negate*(b: BaseType): BaseType {.base.} = 
+    raiseMethoNotImplementedError("Unsupported type for `-`")
+
+method negate*(b: NumericType): BaseType = NumericType(value: -b.value)   
+
+method notTruthy*(b: BaseType): BoolType {.base.} = 
+    return BoolType(value: true)
+
+method notTruthy*(b: NilType): BoolType = 
+    return BoolType(value: false)
+
+method notTruthy*(b: BoolType): BoolType = 
+    return BoolType(value: not b.value)
+
+proc subtract*(l, r: BaseType): BaseType  = 
+    if l of NumericType and r of NumericType:
+        return NumericType(value: NumericType(l).value - NumericType(r).value)
+    else:
+        raiseMethoNotImplementedError("Operands must be numbers")
+
+proc checkDivideByZero(r: NumericType) =
+    if r.value == 0: raise newException(CatchableError, "Cannot divide by 0")
+    
+proc divide*(l, r: BaseType): BaseType  = 
+    if l of NumericType and r of NumericType:
+        checkDivideByZero(NumericType(r))
+        return NumericType(value: NumericType(l).value / NumericType(r).value)
+    else:
+        raiseMethoNotImplementedError("Operands must be numbers")
+
+proc multiply*(l, r: BaseType): BaseType  = 
+    if l of NumericType and r of NumericType:
+        return NumericType(value: NumericType(l).value * NumericType(r).value)
+    else:
+        raiseMethoNotImplementedError("Operands must be numbers")
+
+proc add*(l, r: BaseType): BaseType  = 
+    if l of NumericType and r of NumericType:
+        return NumericType(value: NumericType(l).value + NumericType(r).value)
+    else:
+        return StringType(value: $l & $r)
+
+proc greater*(l, r: BaseType): BoolType =
+    if l of NumericType and r of NumericType:
+        return BoolType(value: NumericType(l).value > NumericType(r).value)
+    else:
+        raiseMethoNotImplementedError("Both operands must be numbers")
+
+proc greaterOrEqual*(l, r: BaseType): BoolType =
+    if l of NumericType and r of NumericType:
+        return BoolType(value: NumericType(l).value >= NumericType(r).value)
+    else:
+        raiseMethoNotImplementedError("Both operands must be numbers")
+
+proc equal*(l, r: BaseType): BoolType = 
+    if l of NumericType and r of NumericType:
+        return BoolType(value: NumericType(l).value == NumericType(r).value)
+    elif l of StringType and r of StringType:
+        return BoolType(value: StringType(l).value == StringType(r).value)
+    elif l of BoolType and r of BoolType:
+        return BoolType(value: BoolType(l).value == BoolType(r).value)
+    else:
+        return BoolType(value: false) # different types are never equal 
+    
