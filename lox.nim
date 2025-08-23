@@ -1,3 +1,5 @@
+import os
+
 import error
 import interpreter
 import statement
@@ -41,4 +43,4 @@ proc main(args: varargs[string, `$`]) =
         echo "Usage: lox [script]"
             
 when isMainModule:
-  main()
+    main(commandLineParams())
