@@ -180,12 +180,27 @@ proc varDeclaration(): Stmt =
 
     return newVarStmt(name, initializer)
     
+proc synchronize() = 
+    discard advance()
+
+    while not isAtEnd():
+        if previous().tokenType == SEMICOLON: return
+
+        case peek().tokenType:
+            of CLASS, FUN, VAR, FOR, IF, WHILE, PRINT, RETURN: return
+            else: discard
+        
+        discard advance()
+
 
 proc declaration(): Stmt =
-    if (match(TokenType.VAR)):return varDeclaration()
+    try:
+        if (match(TokenType.VAR)):return varDeclaration()
 
-    return statement()
-    
+        return statement()
+    except ParseError:
+        synchronize()
+        raise getCurrentException()
 
 proc parse*(tl: TokenList): seq[Stmt] = 
     current = 0
