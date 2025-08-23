@@ -1,4 +1,4 @@
-import expression
+import interpreter
 import statement
 from scanner import nil 
 from parser import nil

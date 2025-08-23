@@ -150,7 +150,7 @@ proc printStmt(): Stmt =
 
 
 proc statement(): Stmt =
-    if (match(PRINT)): return printStmt()
+    if (match(TokenType.PRINT)): return printStmt()
 
     return expressionStmt()
 
@@ -166,7 +166,7 @@ proc varDeclaration(): Stmt =
     
 
 proc declaration(): Stmt =
-    if (match(VAR)):return varDeclaration()
+    if (match(TokenType.VAR)):return varDeclaration()
 
     return statement()
     
