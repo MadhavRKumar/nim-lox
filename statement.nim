@@ -7,6 +7,7 @@ type
         EXPRESSION,
         VAR,
         BLOCK
+        IF
 
     Stmt* = ref object
         case stmtType*: StmtType
@@ -19,6 +20,10 @@ type
             initializer*: Expr
         of BLOCK:
             statements*: seq[Stmt]
+        of IF:
+            condition*: Expr
+            thenBranch*: Stmt
+            elseBranch*: Stmt
 
 proc newPrintStmt*(e: Expr): Stmt = Stmt(stmtType: PRINT, printExpr: e) 
 
@@ -31,3 +36,5 @@ proc newVarStmt*(name: Token, e: Expr): Stmt =
 proc newBlockStmt*(statements: seq[Stmt]): Stmt = 
     Stmt(stmtType: BLOCK, statements: statements) 
 
+proc newIfStmt*(condition: Expr, thenBranch: Stmt, elseBranch: Stmt): Stmt = 
+    Stmt(stmtType: IF, condition: condition, thenBranch: thenBranch, elseBranch: elseBranch) 

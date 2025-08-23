@@ -43,10 +43,16 @@ method notTruthy*(b: BaseType): BoolType {.base.} =
     return BoolType(value: true)
 
 method notTruthy*(b: NilType): BoolType = 
-    return BoolType(value: false)
+    return BoolType(value: true)
 
 method notTruthy*(b: BoolType): BoolType = 
     return BoolType(value: not b.value)
+
+method isTruthy*(b: BaseType): bool {.base} = true
+
+method isTruthy*(b: NilType): bool = false
+
+method isTruthy*(b: BoolType): bool = b.value
 
 proc subtract*(l, r: BaseType): BaseType  = 
     if l of NumericType and r of NumericType:

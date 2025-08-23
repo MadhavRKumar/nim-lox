@@ -85,6 +85,12 @@ proc executeBlockStmt(statements: seq[Stmt], curEnv: Environment) =
     finally: 
         env = previousEnv
 
+proc executeIfStmt(condition: Expr, thenBranch: Stmt, elseBranch: Stmt) =
+    if isTruthy(evaluate(condition)):
+        execute(thenBranch)
+    elif elseBranch != nil:
+        execute(elseBranch)
+
 proc execute*(stmt: Stmt) = 
     case stmt.stmtType:
     of StmtType.PRINT:
@@ -93,6 +99,7 @@ proc execute*(stmt: Stmt) =
         discard evaluate(stmt.expression)
     of StmtType.VAR: executeVarStmt(stmt.name, stmt.initializer)
     of StmtType.BLOCK: executeBlockStmt(stmt.statements, newEnvironment())
+    of StmtType.IF: executeIfStmt(stmt.condition, stmt.thenBranch, stmt.elseBranch)
 
 proc interpret*(statements: seq[Stmt]) =
     for stmt in items(statements):

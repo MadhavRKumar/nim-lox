@@ -13,6 +13,8 @@ proc raiseParseError(message: string) =
     raise newException(ParseError, message)
 
 proc expression(): Expr
+proc declaration(): Stmt
+proc statement(): Stmt 
 
 proc peek(): Token =
     return tokenList[current]
@@ -157,13 +159,24 @@ proc expressionStmt(): Stmt =
     discard consume(SEMICOLON, "Expect ';' after expression.")
     return newExpressionStmt(expr)
     
+proc ifStmt(): Stmt =
+    discard consume(TokenType.LEFT_PAREN, "Expect '(' after if")
+    let condition = expression()
+    discard consume(TokenType.RIGHT_PAREN, "Expect ')' after if condition")
+    let thenBranch = statement()
+
+    var elseBranch: Stmt;
+
+    if (match(TokenType.ELSE)):
+        elseBranch = statement()
+
+    return newIfStmt(condition, thenBranch, elseBranch)
 
 proc printStmt(): Stmt =
     let expr = expression()
     discard consume(SEMICOLON, "Expect ';' after value.")
     return newPrintStmt(expr)
 
-proc declaration(): Stmt
 
 proc blck(): seq[Stmt] =
     var statements: seq[Stmt]
@@ -177,6 +190,7 @@ proc blck(): seq[Stmt] =
 
 
 proc statement(): Stmt =
+    if (match(TokenType.IF)): return ifStmt()
     if (match(TokenType.PRINT)): return printStmt()
     if (match(TokenType.LEFT_BRACE)): return newBlockStmt(blck())
 
