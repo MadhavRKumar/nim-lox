@@ -51,6 +51,8 @@ proc newLogical*(left: Expr, logicOperator: Token, right: Expr): Logical =
 proc newBinary*(left: Expr, binOperator: Token, right: Expr): Binary =
     Binary(left: left, binOperator: binOperator, right: right)
 
+proc newBoolLiteral*(value: bool): BoolLiteral = BoolLiteral(boolValue: value)
+
 method `$`*(e: Expr): string {.base.} = 
     raiseMethoNotImplementedError("Unsupported expression type for `$`")
 

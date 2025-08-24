@@ -13,6 +13,7 @@ proc raiseParseError(message: string) =
     raise newException(ParseError, message)
 
 proc expression(): Expr
+proc varDeclaration(): Stmt 
 proc declaration(): Stmt
 proc statement(): Stmt 
 
@@ -184,6 +185,17 @@ proc expressionStmt(): Stmt =
     let expr = expression()
     discard consume(SEMICOLON, "Expect ';' after expression.")
     return newExpressionStmt(expr)
+
+proc varDeclaration(): Stmt = 
+    let name = consume(IDENTIFIER, "Expect variable name")
+    var initializer: Expr
+
+    if(match(EQUAL)): initializer = expression()
+
+    discard consume(SEMICOLON, "Expect ';' after value.")
+
+    return newVarStmt(name, initializer)
+    
     
 proc ifStmt(): Stmt =
     discard consume(TokenType.LEFT_PAREN, "Expect '(' after if")
@@ -222,7 +234,47 @@ proc whileStmt(): Stmt =
     let body = statement()
     return newWhileStmt(condition, body)
 
+proc forStmt(): Stmt = 
+    discard consume(TokenType.LEFT_PAREN, "Expect '(' after for")
+
+    var initializer: Stmt
+    if match(TokenType.SEMICOLON):
+        initializer = nil
+    elif match(TokenType.VAR):
+        initializer = varDeclaration()
+    else:
+        initializer = expressionStmt()
+
+    var condition: Expr 
+
+    condition = newBoolLiteral(true) 
+
+    if not check(TokenType.SEMICOLON):
+        condition = expression()
+
+    discard consume(TokenType.SEMICOLON, "Expect ';' after loop condition")
+
+    var increment: Expr
+
+    if not check(TokenType.RIGHT_PAREN):
+        increment = expression()
+
+    discard consume(TokenType.RIGHT_PAREN, "Expect ')' after for clause")
+
+    var body = statement()
+
+    if increment != nil:
+        body = newBlockStmt(@[body, newExpressionStmt(increment)])
+
+    body = newWhileStmt(condition, body)
+
+    if initializer != nil:
+        body =  newBlockStmt(@[initializer, body])
+
+    return body
+
 proc statement(): Stmt =
+    if (match(TokenType.FOR)): return forStmt()
     if (match(TokenType.IF)): return ifStmt()
     if (match(TokenType.PRINT)): return printStmt()
     if (match(TokenType.WHILE)): return whileStmt()
@@ -230,16 +282,6 @@ proc statement(): Stmt =
 
     return expressionStmt()
 
-proc varDeclaration(): Stmt = 
-    let name = consume(IDENTIFIER, "Expect variable name")
-    var initializer: Expr
-
-    if(match(EQUAL)): initializer = expression()
-
-    discard consume(SEMICOLON, "Expect ';' after value.")
-
-    return newVarStmt(name, initializer)
-    
 proc synchronize() = 
     discard advance()
 
