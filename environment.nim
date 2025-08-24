@@ -9,22 +9,55 @@ type
         values: Table[string, BaseType]
         enclosing: Environment
 
+proc `$`*(env: Environment): string = 
+    let str = $env.values
+    if env.enclosing != nil:
+        return $env.enclosing & "\n\t" & str
+
+    return str
+
 proc newEnvironment*(): Environment = Environment(values: initTable[string, BaseType]())
+
+proc newEnvironment*(enclosing: Environment): Environment = 
+    Environment(values: initTable[string, BaseType](), enclosing: enclosing)
 
 proc define*(env: var Environment, name: Token, value: BaseType) =
     env.values[name.lexeme] = value
 
 proc assign*(env: var Environment, name: Token, value: BaseType) =
-    if not env.values.hasKey(name.lexeme): raiseRuntimeError(name, "Undefined variable '" & name.lexeme & "'.") 
+    if env.values.hasKey(name.lexeme):     
+        env.values[name.lexeme] = value
+        return
 
     if env.enclosing != nil: 
         env.enclosing.assign(name, value) 
         return
 
-    env.values[name.lexeme] = value
+    raiseRuntimeError(name, "Cannot assign to undefined variable '" & name.lexeme & "'.") 
+
+
 
 proc get*(env: Environment, name: Token): BaseType = 
-    try: return env.values[name.lexeme]
-    except KeyError: raiseRuntimeError(name, "Undefined variable '" & name.lexeme & "'.") 
+    if env.values.hasKey(name.lexeme):
+        return env.values[name.lexeme]
 
     if env.enclosing != nil: return env.enclosing.get(name) 
+
+    raiseRuntimeError(name, "Undefined variable '" & name.lexeme & "'.") 
+
+
+when isMainModule:
+    var e1 = newEnvironment()
+    e1.define(Token(lexeme: "a"), newNumericType(5))
+    var e2 = newEnvironment(e1)
+    e2.define(Token(lexeme: "b"), newNumericType(10))
+
+    var previousEnv = e1
+    e1 = e2
+
+    echo e1.get(Token(lexeme: "b"))
+    e1 = previousEnv
+    echo e1.get(Token(lexeme: "a"))
+
+
+

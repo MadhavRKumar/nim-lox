@@ -48,7 +48,7 @@ method evaluate*(e: Binary): BaseType =
         of GREATER_EQUAL:
             return greaterOrEqual(left, right)
         of LESS:
-            return greater(right, right)
+            return greater(right, left)
         of LESS_EQUAL:
             return greaterOrEqual(right, left)
         of EQUAL_EQUAL:
@@ -115,9 +115,9 @@ proc execute*(stmt: Stmt) =
     of StmtType.EXPRESSION:
         discard evaluate(stmt.expression)
     of StmtType.VAR: executeVarStmt(stmt.name, stmt.initializer)
-    of StmtType.BLOCK: executeBlockStmt(stmt.statements, newEnvironment())
+    of StmtType.BLOCK: executeBlockStmt(stmt.statements, newEnvironment(env))
     of StmtType.IF: executeIfStmt(stmt.condition, stmt.thenBranch, stmt.elseBranch)
-    of StmtType.WHILE: executeWhileStmt(stmt.condition, stmt.body)
+    of StmtType.WHILE: executeWhileStmt(stmt.whileCondition, stmt.body)
 
 proc interpret*(statements: seq[Stmt]) =
     for stmt in items(statements):
