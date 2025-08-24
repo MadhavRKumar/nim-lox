@@ -234,6 +234,19 @@ proc whileStmt(): Stmt =
     let body = statement()
     return newWhileStmt(condition, body)
 
+##[ Desugars a for loop into a while statment
+    for(var a = 0; a < 10; a = a + 1) { ... }
+
+    becomes
+
+    {
+        var a = 0;
+        while(a < 10) {
+            ...
+            a = a + 1;
+        }
+    }
+]##
 proc forStmt(): Stmt = 
     discard consume(TokenType.LEFT_PAREN, "Expect '(' after for")
 
@@ -247,6 +260,7 @@ proc forStmt(): Stmt =
 
     var condition: Expr 
 
+    # if no condition, we assume an infinite loop
     condition = newBoolLiteral(true) 
 
     if not check(TokenType.SEMICOLON):
