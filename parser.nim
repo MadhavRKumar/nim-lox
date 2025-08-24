@@ -60,6 +60,9 @@ proc primary(): Expr =
     of TRUE:
         discard advance()
         return BoolLiteral(boolValue: true)
+    of NIL:
+        discard advance()
+        return NilLiteral()
     of NUMBER:
         discard advance()
         return NumLiteral(floatValue: t.floatVal)
@@ -137,8 +140,31 @@ proc equality(): Expr =
 
     return expr
 
-proc assignment(): Expr =
+proc logicAnd(): Expr =
     var expr = equality()
+
+    while match(TokenType.AND):
+       let 
+        operator = previous()
+        right = equality()
+
+       expr = newLogical(expr, operator, right) 
+
+    return expr
+
+proc logicOr(): Expr =
+    var expr = logicAnd()
+    while match(TokenType.OR):
+        let 
+            operator = previous()
+            right = logicAnd()
+
+        expr = newLogical(expr, operator, right) 
+
+    return expr
+
+proc assignment(): Expr =
+    var expr = logicOr()
     if match(EQUAL):
         let
             equals = previous()

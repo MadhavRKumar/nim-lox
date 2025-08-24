@@ -39,6 +39,14 @@ method negate*(b: BaseType): BaseType {.base.} =
 
 method negate*(b: NumericType): BaseType = NumericType(value: -b.value)   
 
+method toBoolType*(b: BaseType): BoolType {.base.} = 
+    return BoolType(value: true)
+
+method toBoolType*(b: NilType): BoolType = 
+    return BoolType(value: false)
+
+method toBoolType*(b: BoolType): BoolType = b
+
 method notTruthy*(b: BaseType): BoolType {.base.} = 
     return BoolType(value: true)
 

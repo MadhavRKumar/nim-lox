@@ -17,6 +17,8 @@ method evaluate*(e: Assign): BaseType =
 
 method evaluate*(e: Variable): BaseType = env.get(e.name)
 
+method evaluate*(e: NilLiteral): BaseType = newNilType()
+
 method evaluate*(e: BoolLiteral): BaseType = newBoolType(e.boolValue)
 
 method evaluate*(e: NumLiteral): BaseType = newNumericType(e.floatValue)
@@ -24,6 +26,16 @@ method evaluate*(e: NumLiteral): BaseType = newNumericType(e.floatValue)
 method evaluate*(e: StringLiteral): BaseType = newStringType(e.stringValue)
 
 method evaluate*(e: Grouping): BaseType = evaluate(e.expression)
+
+method evaluate*(e: Logical): BaseType =  
+    let left = evaluate(e.left)
+
+    if e.logicOperator.tokenType == OR:
+        if isTruthy(left): return left
+    elif not isTruthy(left): return left
+
+    return evaluate(e.right)            
+
 
 method evaluate*(e: Binary): BaseType =  
     let

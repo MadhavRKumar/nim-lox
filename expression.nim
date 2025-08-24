@@ -15,6 +15,11 @@ type
     Variable* = ref object of Expr
         name*: Token
 
+    Logical* = ref object of Expr
+        left*: Expr
+        logicOperator*: Token
+        right*: Expr
+
     Binary* = ref object of Expr
         left*: Expr
         binOperator*: Token
@@ -24,6 +29,8 @@ type
         expression*: Expr
 
     Literal* = ref object of Expr
+
+    NilLiteral* = ref object of Literal 
 
     BoolLiteral* = ref object of Literal 
         boolValue*: bool
@@ -37,6 +44,12 @@ type
 proc newAssign*(name: Token, value: Expr): Assign = Assign(name: name, value: value)
 
 proc newVariable*(name: Token): Variable = Variable(name: name)
+
+proc newLogical*(left: Expr, logicOperator: Token, right: Expr): Logical =
+    Logical(left: left, logicOperator: logicOperator, right: right)
+
+proc newBinary*(left: Expr, binOperator: Token, right: Expr): Binary =
+    Binary(left: left, binOperator: binOperator, right: right)
 
 method `$`*(e: Expr): string {.base.} = 
     raiseMethoNotImplementedError("Unsupported expression type for `$`")
