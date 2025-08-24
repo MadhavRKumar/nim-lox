@@ -214,10 +214,18 @@ proc blck(): seq[Stmt] =
 
     return statements
 
+proc whileStmt(): Stmt = 
+    discard consume(TokenType.LEFT_PAREN, "Expect '(' after while")
+    let condition = expression()
+    discard consume(TokenType.RIGHT_PAREN, "Expect ')' after while condition")
+
+    let body = statement()
+    return newWhileStmt(condition, body)
 
 proc statement(): Stmt =
     if (match(TokenType.IF)): return ifStmt()
     if (match(TokenType.PRINT)): return printStmt()
+    if (match(TokenType.WHILE)): return whileStmt()
     if (match(TokenType.LEFT_BRACE)): return newBlockStmt(blck())
 
     return expressionStmt()

@@ -103,6 +103,11 @@ proc executeIfStmt(condition: Expr, thenBranch: Stmt, elseBranch: Stmt) =
     elif elseBranch != nil:
         execute(elseBranch)
 
+proc executeWhileStmt(condition: Expr, body: Stmt) =
+    while isTruthy(evaluate(condition)):
+        execute(body)
+    
+
 proc execute*(stmt: Stmt) = 
     case stmt.stmtType:
     of StmtType.PRINT:
@@ -112,6 +117,7 @@ proc execute*(stmt: Stmt) =
     of StmtType.VAR: executeVarStmt(stmt.name, stmt.initializer)
     of StmtType.BLOCK: executeBlockStmt(stmt.statements, newEnvironment())
     of StmtType.IF: executeIfStmt(stmt.condition, stmt.thenBranch, stmt.elseBranch)
+    of StmtType.WHILE: executeWhileStmt(stmt.condition, stmt.body)
 
 proc interpret*(statements: seq[Stmt]) =
     for stmt in items(statements):

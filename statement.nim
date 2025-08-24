@@ -7,7 +7,8 @@ type
         EXPRESSION,
         VAR,
         BLOCK
-        IF
+        IF,
+        WHILE
 
     Stmt* = ref object
         case stmtType*: StmtType
@@ -24,6 +25,9 @@ type
             condition*: Expr
             thenBranch*: Stmt
             elseBranch*: Stmt
+        of WHILE:
+            condition*: Expr
+            body*: Stmt
 
 proc newPrintStmt*(e: Expr): Stmt = Stmt(stmtType: PRINT, printExpr: e) 
 
@@ -38,3 +42,6 @@ proc newBlockStmt*(statements: seq[Stmt]): Stmt =
 
 proc newIfStmt*(condition: Expr, thenBranch: Stmt, elseBranch: Stmt): Stmt = 
     Stmt(stmtType: IF, condition: condition, thenBranch: thenBranch, elseBranch: elseBranch) 
+
+proc newWhileStmt*(condition: Expr, body: Stmt): Stmt = 
+    Stmt(stmtType: WHILE, condition: condition, body: body) 
