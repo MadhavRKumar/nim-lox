@@ -38,6 +38,7 @@ type
         TRUE
         VAR
         WHILE
+        BREAK
         EOF
 
     Token* = object

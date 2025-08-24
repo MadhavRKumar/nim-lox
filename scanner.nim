@@ -74,6 +74,7 @@ proc addIdentifier() =
     of "true": addToken(TRUE)
     of "var": addToken(VAR)
     of "while": addToken(WHILE)
+    of "break": addToken(BREAK)
     else: addToken(IDENTIFIER)
 
 proc string() =

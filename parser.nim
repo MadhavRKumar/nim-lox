@@ -287,7 +287,12 @@ proc forStmt(): Stmt =
 
     return body
 
+proc breakStmt(): Stmt =
+    discard consume(SEMICOLON, "Expect ';' after value.")
+    return newBreakStmt()
+
 proc statement(): Stmt =
+    if (match(TokenType.BREAK)): return breakStmt()
     if (match(TokenType.FOR)): return forStmt()
     if (match(TokenType.IF)): return ifStmt()
     if (match(TokenType.PRINT)): return printStmt()
@@ -324,7 +329,10 @@ proc parse*(tl: TokenList): seq[Stmt] =
     var statements: seq[Stmt]
 
     while(not isAtEnd()):
-        statements.add(declaration())
+        try: statements.add(declaration())
+        except ParseError:
+            err(peek(), getCurrentExceptionMsg())
+            raise getCurrentException()
 
     return statements
 

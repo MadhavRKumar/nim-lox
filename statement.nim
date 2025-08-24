@@ -8,7 +8,8 @@ type
         VAR,
         BLOCK
         IF,
-        WHILE
+        WHILE,
+        BREAK,
 
     Stmt* = ref object
         case stmtType*: StmtType
@@ -28,6 +29,9 @@ type
         of WHILE:
             whileCondition*: Expr
             body*: Stmt
+        of BREAK: discard
+
+    BreakError* = object of CatchableError
 
 proc newPrintStmt*(e: Expr): Stmt = Stmt(stmtType: PRINT, printExpr: e) 
 
@@ -45,3 +49,6 @@ proc newIfStmt*(condition: Expr, thenBranch: Stmt, elseBranch: Stmt): Stmt =
 
 proc newWhileStmt*(condition: Expr, body: Stmt): Stmt = 
     Stmt(stmtType: WHILE, whileCondition: condition, body: body) 
+
+proc newBreakStmt*(): Stmt = 
+    Stmt(stmtType: BREAK) 

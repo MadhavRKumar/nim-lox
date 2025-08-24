@@ -105,8 +105,11 @@ proc executeIfStmt(condition: Expr, thenBranch: Stmt, elseBranch: Stmt) =
 
 proc executeWhileStmt(condition: Expr, body: Stmt) =
     while isTruthy(evaluate(condition)):
-        execute(body)
+        try: execute(body)
+        except BreakError: break
     
+proc executeBreak() =
+    raise newException(BreakError, "")
 
 proc execute*(stmt: Stmt) = 
     case stmt.stmtType:
@@ -118,6 +121,7 @@ proc execute*(stmt: Stmt) =
     of StmtType.BLOCK: executeBlockStmt(stmt.statements, newEnvironment(env))
     of StmtType.IF: executeIfStmt(stmt.condition, stmt.thenBranch, stmt.elseBranch)
     of StmtType.WHILE: executeWhileStmt(stmt.whileCondition, stmt.body)
+    of StmtType.BREAK: executeBreak()
 
 proc interpret*(statements: seq[Stmt]) =
     for stmt in items(statements):
