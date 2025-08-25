@@ -8,6 +8,11 @@ type
         operator*: Token
         operand*: Expr
 
+    Call* = ref object of Expr
+        callee*: Expr
+        paren*: Token
+        arguments*: seq[Expr]
+
     Assign* = ref object of Expr
         name*: Token
         value*: Expr
@@ -40,6 +45,9 @@ type
 
     StringLiteral* = ref object of Literal
         stringValue*: string
+
+proc newCall*( callee: Expr, paren: Token, arguments: seq[Expr]): Call = 
+    Call(callee: callee, paren: paren, arguments: arguments)
 
 proc newAssign*(name: Token, value: Expr): Assign = Assign(name: name, value: value)
 

@@ -10,6 +10,7 @@ type
         IF,
         WHILE,
         BREAK,
+        FUNCTION
 
     Stmt* = ref object
         case stmtType*: StmtType
@@ -29,7 +30,12 @@ type
         of WHILE:
             whileCondition*: Expr
             body*: Stmt
+        of FUNCTION:
+            functionName*: Token
+            params*: TokenList
+            functionBody*: seq[Stmt]
         of BREAK: discard
+            
 
     BreakError* = object of CatchableError
 
@@ -49,6 +55,9 @@ proc newIfStmt*(condition: Expr, thenBranch: Stmt, elseBranch: Stmt): Stmt =
 
 proc newWhileStmt*(condition: Expr, body: Stmt): Stmt = 
     Stmt(stmtType: WHILE, whileCondition: condition, body: body) 
+
+proc newFunctionStmt*( name: Token, params: TokenList, body: seq[Stmt]): Stmt = 
+    Stmt(stmtType: FUNCTION,  functionName: name, params: params, functionBody: body) 
 
 proc newBreakStmt*(): Stmt = 
     Stmt(stmtType: BREAK) 

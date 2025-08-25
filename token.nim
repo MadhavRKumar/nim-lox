@@ -52,3 +52,5 @@ type
         else: discard
 
     TokenList* = seq[Token]
+
+proc newTokenList*(): TokenList = TokenList(@[])

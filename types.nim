@@ -1,5 +1,7 @@
-import error
 import strutils
+
+import error
+import statement
 
 type
     BaseType* = ref object of RootObj
@@ -15,10 +17,20 @@ type
     BoolType* = ref object of BaseType
         value: bool
 
+    FunctionType* = ref object of BaseType
+        declaration* = Stmt(stmtType: StmtType.FUNCTION)
+        
+
 proc newNilType*(): NilType = NilType()
 proc newNumericType*(value: float): NumericType = NumericType(value: value)
 proc newStringType*(value: string): StringType = StringType(value: value)
 proc newBoolType*(value: bool): BoolType = BoolType(value: value)
+
+proc newFunctionType*(declaration: Stmt): FunctionType = 
+    if declaration.stmtType == StmtType.FUNCTION:
+        return FunctionType(declaration: declaration)
+    else:
+        raise newException(CatchableError, "not a function")
 
 method `$`*(b: BaseType): string {.base.} =
     raiseMethoNotImplementedError("Unsupported type for `$`")
@@ -111,4 +123,9 @@ proc equal*(l, r: BaseType): BoolType =
         return BoolType(value: BoolType(l).value == BoolType(r).value)
     else:
         return BoolType(value: false) # different types are never equal 
-    
+
+proc toFunctionType*(function: BaseType): FunctionType =
+    if function of FunctionType:
+        return FunctionType(function)
+    else:
+        raiseMethoNotImplementedError("Not compatible with FunctionType")

@@ -1,0 +1,26 @@
+fun sayHi(first, last) {
+    print "Hi, " + first + " " + last;
+}
+
+
+var a = 1;
+
+fun testScope() {
+    print a;
+    var b = 2;
+    print b;
+}
+
+fun testScope2() {
+    print a;
+    var b = 100;
+    print b;
+}
+
+
+sayHi("Madhav", "Kumar");
+testScope();
+
+a = "hiiiii";
+testScope2();
+print b; // should throw error and halt execution

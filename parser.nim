@@ -80,7 +80,27 @@ proc primary(): Expr =
         return Grouping(expression: expr) 
     else:
         raiseParseError("Expect expression.")
+
+proc finishCall(callee: Expr): Expr =
+    var arguments: seq[Expr]
+
+    if not check(TokenType.RIGHT_PAREN):
+        while true:
+            arguments.add(expression())
+            if not match(TokenType.COMMA): break
+
+    let paren = consume(TokenType.RIGHT_PAREN, "Expect ')' after arguments")
+    return newCall(callee, paren, arguments)
         
+proc call(): Expr =
+    var expr = primary()
+    while true:
+        if match(TokenType.LEFT_PAREN):
+            expr = finishCall(expr)
+        else: break
+
+    return expr
+
 
 proc unary(): Expr =
     if match(BANG, MINUS):
@@ -88,7 +108,7 @@ proc unary(): Expr =
             operator = previous()
             operand = unary()
         return Unary(operator: operator, operand: operand) 
-    return primary()
+    return call()
 
 proc factor(): Expr =
     var expr = unary()
@@ -313,9 +333,27 @@ proc synchronize() =
         
         discard advance()
 
+proc function(kind: string): Stmt =
+    let name = consume(TokenType.IDENTIFIER, "Expect " & kind & " name.")
+    discard consume(TokenType.LEFT_PAREN, "Expect '(' after "  & kind & " name.")
+    
+    var parameters = newTokenList();
+
+    if not check(TokenType.RIGHT_PAREN):
+        while true:
+            parameters.add(consume(TokenType.IDENTIFIER, "Expect parameter name"))
+
+            if not match(TokenType.COMMA): break
+
+    discard consume(TokenType.RIGHT_PAREN, "Expect ')' after parameters." )
+    discard consume(TokenType.LEFT_BRACE, "Expect '{' before " & kind & " body." )
+
+    return newFunctionStmt(name, parameters, blck())
+
 
 proc declaration(): Stmt =
     try:
+        if match(TokenType.FUN): return function("function")
         if (match(TokenType.VAR)):return varDeclaration()
 
         return statement()

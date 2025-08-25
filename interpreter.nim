@@ -5,7 +5,14 @@ import statement
 import token
 import types
 
-var env = newEnvironment() 
+var 
+    globals = newEnvironment() 
+    env = globals
+
+###### Define Globals #####
+
+
+###### End Define Globals #####
 
 method evaluate*(e: Expr): BaseType {.base.} =  
     raiseMethoNotImplementedError("Unsupported expression type for evaluate")
@@ -68,6 +75,34 @@ method evaluate*(e: Binary): BaseType =
     except CatchableError: 
         raiseRuntimeError(e.binOperator, getCurrentExceptionMsg())
 
+
+proc executeBlockStmt(statements: seq[Stmt], curEnv: Environment)
+
+proc callFunction(callee: BaseType, arguments: seq[BaseType]): BaseType = 
+    let 
+        function = toFunctionType(callee)
+        declaration = function.declaration
+
+    if declaration.stmtType == StmtType.FUNCTION:
+        var callEnv = newEnvironment(globals)
+
+        for i in 0..<declaration.params.len:
+            callEnv.define(declaration.params[i], arguments[i])
+
+        executeBlockStmt(declaration.functionBody, callEnv)
+
+    return function;
+
+method evaluate*(call: Call): BaseType =
+    let callee =  evaluate(call.callee)
+
+    var arguments: seq[BaseType]
+    for argument in items(call.arguments):
+        arguments.add(evaluate(argument))
+
+    return callFunction(callee, arguments)
+
+
 method evaluate*(e: Unary): BaseType =
     let operand = evaluate(e.operand)
     case e.operator.tokenType:
@@ -111,6 +146,10 @@ proc executeWhileStmt(condition: Expr, body: Stmt) =
 proc executeBreak() =
     raise newException(BreakError, "")
 
+proc executeFunctionStmt(declaration: Stmt) =
+    let function = newFunctionType(declaration)
+    env.define(declaration.functionName, function)
+
 proc execute*(stmt: Stmt) = 
     case stmt.stmtType:
     of StmtType.PRINT:
@@ -121,6 +160,7 @@ proc execute*(stmt: Stmt) =
     of StmtType.BLOCK: executeBlockStmt(stmt.statements, newEnvironment(env))
     of StmtType.IF: executeIfStmt(stmt.condition, stmt.thenBranch, stmt.elseBranch)
     of StmtType.WHILE: executeWhileStmt(stmt.whileCondition, stmt.body)
+    of StmtType.FUNCTION: executeFunctionStmt(stmt)
     of StmtType.BREAK: executeBreak()
 
 proc interpret*(statements: seq[Stmt]) =
