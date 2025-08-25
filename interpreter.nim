@@ -84,6 +84,11 @@ proc callFunction(callee: BaseType, arguments: seq[BaseType]): BaseType =
         declaration = function.declaration
 
     if declaration.stmtType == StmtType.FUNCTION:
+        if arguments.len != declaration.params.len:
+            raise newException(RuntimeError, 
+                "Expected " & $declaration.params.len & " arguments but got " &
+                $arguments.len & ".")
+            
         var callEnv = newEnvironment(globals)
 
         for i in 0..<declaration.params.len:
@@ -103,6 +108,8 @@ method evaluate*(call: Call): BaseType =
     try: return callFunction(callee, arguments)
     except MethodNotImplementedError:
         raiseRuntimeError(call.paren, "Can only call functions and classes")
+    except RuntimeError:
+        raiseRuntimeError(call.paren, getCurrentExceptionMsg())
 
 
 method evaluate*(e: Unary): BaseType =

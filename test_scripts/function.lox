@@ -19,7 +19,7 @@ fun count(n) {
 count(3);
 print "Recursion Works!";
 
-sayHi("Madhav", "Kumar");
+sayHi("Madhav", "Kumar", "FAIL");
 
 testScope();
 a = "hiiiii";
