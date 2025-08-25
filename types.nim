@@ -17,8 +17,12 @@ type
     BoolType* = ref object of BaseType
         value: bool
 
-    FunctionType* = ref object of BaseType
+    CallableType* = ref object of BaseType
         declaration* = Stmt(stmtType: StmtType.FUNCTION)
+
+    FunctionType* = ref object of CallableType
+
+    ClockFunctionType* = ref object of CallableType
         
 
 proc newNilType*(): NilType = NilType()
@@ -31,6 +35,8 @@ proc newFunctionType*(declaration: Stmt): FunctionType =
         return FunctionType(declaration: declaration)
     else:
         raise newException(CatchableError, "not a function")
+
+proc newClockFunctionType*(): ClockFunctionType = ClockFunctionType()
 
 method `$`*(b: BaseType): string {.base.} =
     raiseMethoNotImplementedError("Unsupported type for `$`")
@@ -124,8 +130,16 @@ proc equal*(l, r: BaseType): BoolType =
     else:
         return BoolType(value: false) # different types are never equal 
 
-proc toFunctionType*(function: BaseType): FunctionType =
+proc toCallableType*(function: BaseType): CallableType =
     if function of FunctionType:
         return FunctionType(function)
+    elif function of ClockFunctionType:
+        return ClockFunctionType(function)
     else:
         raiseMethoNotImplementedError("Not callable")
+
+proc arity*(function: CallableType): int = 
+    if function of FunctionType:
+        return function.declaration.params.len
+    elif function of ClockFunctionType:
+        return 0

@@ -19,11 +19,11 @@ fun count(n) {
 count(3);
 print "Recursion Works!";
 
-sayHi("Madhav", "Kumar", "FAIL");
+sayHi("Madhav", "Kumar");
 
 testScope();
 a = "hiiiii";
 testScope();
 
-print b; // should throw error and halt execution
+print clock();
 

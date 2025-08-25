@@ -5,13 +5,14 @@ import statement
 import token
 import types
 
+import std/times
+
 var 
     globals = newEnvironment() 
     env = globals
 
 ###### Define Globals #####
-
-
+globals.define(Token(lexeme: "clock"), newClockFunctionType())
 ###### End Define Globals #####
 
 method evaluate*(e: Expr): BaseType {.base.} =  
@@ -78,25 +79,35 @@ method evaluate*(e: Binary): BaseType =
 
 proc executeBlockStmt(statements: seq[Stmt], curEnv: Environment)
 
+
+method evaluateFunction(function: CallableType, arguments: seq[BaseType]): BaseType {.base.} = 
+    discard
+
+method evaluateFunction(function: FunctionType, arguments: seq[BaseType]): BaseType =
+    var declaration = function.declaration
+
+        
+    var callEnv = newEnvironment(globals)
+
+    for i in 0..<declaration.params.len:
+        callEnv.define(declaration.params[i], arguments[i])
+
+    executeBlockStmt(declaration.functionBody, callEnv)
+
+    return function
+
+method evaluateFunction(function: ClockFunctionType, arguments: seq[BaseType]): BaseType =
+    return newNumericType(epochTime() / 1000.0)
+
 proc callFunction(callee: BaseType, arguments: seq[BaseType]): BaseType = 
-    var 
-        function = toFunctionType(callee)
-        declaration = function.declaration
+    let callable = toCallableType(callee)
 
-    if declaration.stmtType == StmtType.FUNCTION:
-        if arguments.len != declaration.params.len:
-            raise newException(RuntimeError, 
-                "Expected " & $declaration.params.len & " arguments but got " &
-                $arguments.len & ".")
-            
-        var callEnv = newEnvironment(globals)
+    if arguments.len != callable.arity():
+        raise newException(RuntimeError, 
+            "Expected " & $callable.declaration.params.len & " arguments but got " &
+            $arguments.len & ".")
 
-        for i in 0..<declaration.params.len:
-            callEnv.define(declaration.params[i], arguments[i])
-
-        executeBlockStmt(declaration.functionBody, callEnv)
-
-    return function;
+    return evaluateFunction(callable, arguments)
 
 method evaluate*(call: Call): BaseType =
     let callee =  evaluate(call.callee)

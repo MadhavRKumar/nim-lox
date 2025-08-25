@@ -36,7 +36,6 @@ proc assign*(env: var Environment, name: Token, value: BaseType) =
     raiseRuntimeError(name, "Cannot assign to undefined variable '" & name.lexeme & "'.") 
 
 
-
 proc get*(env: Environment, name: Token): BaseType = 
     if env.values.hasKey(name.lexeme):
         return env.values[name.lexeme]
