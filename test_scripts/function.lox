@@ -11,16 +11,19 @@ fun testScope() {
     print b;
 }
 
-fun testScope2() {
-    print a;
-    var b = 100;
-    print b;
+fun count(n) {
+  if (n > 1) count(n - 1);
+  print n;
 }
 
+count(3);
+print "Recursion Works!";
 
 sayHi("Madhav", "Kumar");
+
+testScope();
+a = "hiiiii";
 testScope();
 
-a = "hiiiii";
-testScope2();
 print b; // should throw error and halt execution
+
