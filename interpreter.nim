@@ -79,7 +79,7 @@ method evaluate*(e: Binary): BaseType =
 proc executeBlockStmt(statements: seq[Stmt], curEnv: Environment)
 
 proc callFunction(callee: BaseType, arguments: seq[BaseType]): BaseType = 
-    let 
+    var 
         function = toFunctionType(callee)
         declaration = function.declaration
 
@@ -100,7 +100,9 @@ method evaluate*(call: Call): BaseType =
     for argument in items(call.arguments):
         arguments.add(evaluate(argument))
 
-    return callFunction(callee, arguments)
+    try: return callFunction(callee, arguments)
+    except MethodNotImplementedError:
+        raiseRuntimeError(call.paren, "Can only call functions and classes")
 
 
 method evaluate*(e: Unary): BaseType =

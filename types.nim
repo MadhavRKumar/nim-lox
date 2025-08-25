@@ -128,4 +128,4 @@ proc toFunctionType*(function: BaseType): FunctionType =
     if function of FunctionType:
         return FunctionType(function)
     else:
-        raiseMethoNotImplementedError("Not compatible with FunctionType")
+        raiseMethoNotImplementedError("Not callable")
