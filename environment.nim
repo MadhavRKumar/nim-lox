@@ -21,8 +21,13 @@ proc newEnvironment*(): Environment = Environment(values: initTable[string, Base
 proc newEnvironment*(enclosing: Environment): Environment = 
     Environment(values: initTable[string, BaseType](), enclosing: enclosing)
 
+
+
+proc define*(env: var Environment, name: string, value: BaseType) =
+    env.values[name] = value
+
 proc define*(env: var Environment, name: Token, value: BaseType) =
-    env.values[name.lexeme] = value
+    env.define(name.lexeme, value)
 
 proc assign*(env: var Environment, name: Token, value: BaseType) =
     if env.values.hasKey(name.lexeme):     
@@ -57,6 +62,4 @@ when isMainModule:
     echo e1.get(Token(lexeme: "b"))
     e1 = previousEnv
     echo e1.get(Token(lexeme: "a"))
-
-
 

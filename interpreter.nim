@@ -12,7 +12,8 @@ var
     env = globals
 
 ###### Define Globals #####
-globals.define(Token(lexeme: "clock"), newClockFunctionType())
+globals.define("clock", newClockFunctionType())
+
 ###### End Define Globals #####
 
 method evaluate*(e: Expr): BaseType {.base.} =  
