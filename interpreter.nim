@@ -91,7 +91,7 @@ method evaluateFunction(function: CallableType, arguments: seq[BaseType]): BaseT
 method evaluateFunction(function: FunctionType, arguments: seq[BaseType]): BaseType =
     var declaration = function.declaration
 
-    var callEnv = newEnvironment(globals)
+    var callEnv = newEnvironment(function.closure)
 
     for i in 0..<declaration.params.len:
         callEnv.define(declaration.params[i], arguments[i])
@@ -173,7 +173,7 @@ proc executeBreak() =
     raise newException(BreakError, "")
 
 proc executeFunctionStmt(declaration: Stmt) =
-    let function = newFunctionType(declaration)
+    let function = newFunctionType(declaration, env)
     env.define(declaration.functionName, function)
 
 proc executeReturnStmt(returnStmt: Stmt) =

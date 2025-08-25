@@ -1,9 +1,14 @@
-import strutils
+import std/strutils
+import std/tables
 
 import error
 import statement
 
 type
+    Environment* = ref object 
+        values*: Table[string, BaseType]
+        enclosing*: Environment
+
     BaseType* = ref object of RootObj
 
     NilType* = ref object of BaseType
@@ -20,19 +25,20 @@ type
     CallableType* = ref object of BaseType
         declaration* = Stmt(stmtType: StmtType.FUNCTION)
 
-    FunctionType* = ref object of CallableType
 
     ClockFunctionType* = ref object of CallableType
-        
+
+    FunctionType* = ref object of CallableType
+        closure*: Environment 
 
 proc newNilType*(): NilType = NilType()
 proc newNumericType*(value: float): NumericType = NumericType(value: value)
 proc newStringType*(value: string): StringType = StringType(value: value)
 proc newBoolType*(value: bool): BoolType = BoolType(value: value)
 
-proc newFunctionType*(declaration: Stmt): FunctionType = 
+proc newFunctionType*(declaration: Stmt, closure: Environment): FunctionType = 
     if declaration.stmtType == StmtType.FUNCTION:
-        return FunctionType(declaration: declaration)
+        return FunctionType(declaration: declaration, closure: closure)
     else:
         raise newException(CatchableError, "not a function")
 

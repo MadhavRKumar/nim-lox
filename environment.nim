@@ -4,11 +4,6 @@ import error
 import token
 import types
 
-type
-    Environment* = ref object 
-        values: Table[string, BaseType]
-        enclosing: Environment
-
 proc `$`*(env: Environment): string = 
     let str = $env.values
     if env.enclosing != nil:
