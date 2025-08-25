@@ -232,8 +232,19 @@ proc ifStmt(): Stmt =
 
 proc printStmt(): Stmt =
     let expr = expression()
-    discard consume(SEMICOLON, "Expect ';' after value.")
+    discard consume(TokenType.SEMICOLON, "Expect ';' after value.")
     return newPrintStmt(expr)
+
+proc returnStmt(): Stmt =
+    let keyword = previous()
+    var value: Expr
+
+    if not check(SEMICOLON):
+        value = expression()
+
+    discard consume(TokenType.SEMICOLON, "Expect ';' after value.")
+
+    return newReturnStmt(keyword, value)
 
 
 proc blck(): seq[Stmt] =
@@ -316,6 +327,7 @@ proc statement(): Stmt =
     if (match(TokenType.FOR)): return forStmt()
     if (match(TokenType.IF)): return ifStmt()
     if (match(TokenType.PRINT)): return printStmt()
+    if (match(TokenType.RETURN)): return returnStmt()
     if (match(TokenType.WHILE)): return whileStmt()
     if (match(TokenType.LEFT_BRACE)): return newBlockStmt(blck())
 

@@ -10,7 +10,8 @@ type
         IF,
         WHILE,
         BREAK,
-        FUNCTION
+        FUNCTION,
+        RETURN
 
     Stmt* = ref object
         case stmtType*: StmtType
@@ -34,6 +35,9 @@ type
             functionName*: Token
             params*: TokenList
             functionBody*: seq[Stmt]
+        of RETURN:
+            keyword*: Token
+            value*: Expr
         of BREAK: discard
             
 
@@ -52,12 +56,14 @@ proc newBlockStmt*(statements: seq[Stmt]): Stmt =
 
 proc newIfStmt*(condition: Expr, thenBranch: Stmt, elseBranch: Stmt): Stmt = 
     Stmt(stmtType: IF, condition: condition, thenBranch: thenBranch, elseBranch: elseBranch) 
-
 proc newWhileStmt*(condition: Expr, body: Stmt): Stmt = 
     Stmt(stmtType: WHILE, whileCondition: condition, body: body) 
 
 proc newFunctionStmt*( name: Token, params: TokenList, body: seq[Stmt]): Stmt = 
     Stmt(stmtType: FUNCTION,  functionName: name, params: params, functionBody: body) 
+
+proc newReturnStmt*(keyword: Token, value: Expr): Stmt = 
+    Stmt(stmtType: RETURN, keyword: keyword, value: value) 
 
 proc newBreakStmt*(): Stmt = 
     Stmt(stmtType: BREAK) 

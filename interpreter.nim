@@ -7,6 +7,10 @@ import types
 
 import std/times
 
+type 
+    Return = ref object of CatchableError
+        value: BaseType 
+
 var 
     globals = newEnvironment() 
     env = globals
@@ -87,7 +91,6 @@ method evaluateFunction(function: CallableType, arguments: seq[BaseType]): BaseT
 method evaluateFunction(function: FunctionType, arguments: seq[BaseType]): BaseType =
     var declaration = function.declaration
 
-        
     var callEnv = newEnvironment(globals)
 
     for i in 0..<declaration.params.len:
@@ -95,7 +98,7 @@ method evaluateFunction(function: FunctionType, arguments: seq[BaseType]): BaseT
 
     executeBlockStmt(declaration.functionBody, callEnv)
 
-    return function
+    return newNilType()
 
 method evaluateFunction(function: ClockFunctionType, arguments: seq[BaseType]): BaseType =
     return newNumericType(epochTime() / 1000.0)
@@ -118,6 +121,8 @@ method evaluate*(call: Call): BaseType =
         arguments.add(evaluate(argument))
 
     try: return callFunction(callee, arguments)
+    except Return as returnValue:
+       return returnValue.value 
     except MethodNotImplementedError:
         raiseRuntimeError(call.paren, "Can only call functions and classes")
     except RuntimeError:
@@ -171,6 +176,16 @@ proc executeFunctionStmt(declaration: Stmt) =
     let function = newFunctionType(declaration)
     env.define(declaration.functionName, function)
 
+proc executeReturnStmt(returnStmt: Stmt) =
+    var value: BaseType
+    value = newNilType()
+
+    if returnStmt.value != nil:
+        value = evaluate(returnStmt.value)
+
+    raise Return(value: value)
+
+
 proc execute*(stmt: Stmt) = 
     case stmt.stmtType:
     of StmtType.PRINT:
@@ -182,6 +197,7 @@ proc execute*(stmt: Stmt) =
     of StmtType.IF: executeIfStmt(stmt.condition, stmt.thenBranch, stmt.elseBranch)
     of StmtType.WHILE: executeWhileStmt(stmt.whileCondition, stmt.body)
     of StmtType.FUNCTION: executeFunctionStmt(stmt)
+    of StmtType.RETURN: executeReturnStmt(stmt)
     of StmtType.BREAK: executeBreak()
 
 proc interpret*(statements: seq[Stmt]) =
