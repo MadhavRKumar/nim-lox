@@ -8,12 +8,15 @@ import std/tables
 type
     Scope = Table[string, bool]
     Locals* = Table[Expr, int]
+    FunctionType = enum
+        NONE,
+        FUNCTION
 
-var scopes: seq[Scope]
+var 
+    scopes: seq[Scope]
+    locals: Locals
+    currentFunction = FunctionType.NONE
 
-var locals: Locals
-
-locals = initTable[Expr, int]() 
 
 proc resolveStmt(stmt: Stmt)
 
@@ -95,19 +98,22 @@ proc resolveVar(stmt: Stmt) =
         resolveExpr(stmt.initializer)
     define(stmt.name)
 
-proc resolveFunction(stmt: Stmt) =
+proc resolveFunction(stmt: Stmt, functionType: FunctionType) =
     beginScope()
+    let enclosingFunction = currentFunction 
+    currentFunction = functionType
     for param in items(stmt.params):
         declare(param)
         define(param)
     discard resolve(stmt.functionBody)
     endScope()
+    currentFunction = enclosingFunction
 
 proc resolveFunctionStmt(stmt: Stmt) =
     declare(stmt.functionName)
     define(stmt.functionName)
 
-    resolveFunction(stmt)
+    resolveFunction(stmt, FunctionType.FUNCTION)
 
 proc resolveExpressionStmt(stmt: Stmt) =
     resolveExpr(stmt.expression)
@@ -122,6 +128,9 @@ proc resolvePrintStmt(stmt: Stmt) =
     resolveExpr(stmt.printExpr)
 
 proc resolveReturnStmt(stmt: Stmt) =
+    if currentFunction == FunctionType.NONE:
+        err(stmt.keyword, "Can't return from top-level code.") 
+
     if stmt.value != nil:
         resolveExpr(stmt.value)
 

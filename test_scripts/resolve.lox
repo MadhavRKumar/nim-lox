@@ -1,0 +1,6 @@
+fun bad() {
+    var a = "10";
+    var a = "1000";
+}
+
+return "hiiii";

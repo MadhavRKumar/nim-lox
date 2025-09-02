@@ -16,8 +16,9 @@ proc run(input: string, parseFn: parser.ParseFn) =
     try: statements = parseFn(tokens)
     except parser.ParseError: return
     
-    try: locals = resolve(statements)
-    except RuntimeError: return 
+    locals = resolve(statements)
+
+    if hadError(): raiseResolutionError("Error during resolution")
 
     try: interpret(statements, locals)
     except RuntimeError: return 
