@@ -35,14 +35,25 @@ proc assign*(env: var Environment, name: Token, value: BaseType) =
 
     raiseRuntimeError(name, "Cannot assign to undefined variable '" & name.lexeme & "'.") 
 
+proc ancestor(env: Environment, distance: int): Environment =
+    var anc = env
+
+    for i in 0..<distance:
+        anc = anc.enclosing
+
+    return anc
+
+proc assignAt*(env: var Environment, distance: int,  name: Token, value: BaseType) = env.ancestor(distance).values[name.lexeme] = value
 
 proc get*(env: Environment, name: Token): BaseType = 
     if env.values.hasKey(name.lexeme):
         return env.values[name.lexeme]
 
     if env.enclosing != nil: return env.enclosing.get(name) 
-
     raiseRuntimeError(name, "Undefined variable '" & name.lexeme & "'.") 
+
+
+proc getAt*(env: Environment, distance: int, name: Token): BaseType = env.ancestor(distance).values[name.lexeme]
 
 
 when isMainModule:

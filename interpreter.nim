@@ -4,8 +4,10 @@ import expression
 import statement
 import token
 import types
+import resolver
 
 import std/times
+import std/tables
 
 type 
     Return = ref object of CatchableError
@@ -14,6 +16,7 @@ type
 var 
     globals = newEnvironment() 
     env = globals
+    locals: Locals
 
 ###### Define Globals #####
 globals.define("clock", newClockFunctionType())
@@ -25,10 +28,21 @@ method evaluate*(e: Expr): BaseType {.base.} =
 
 method evaluate*(e: Assign): BaseType = 
     let value = evaluate(e.value)
-    env.assign(e.name, value)
+    if locals.hasKey(e):
+        let distance = locals[e]
+        env.assignAt(distance, e.name, value)
+    else:
+        globals.assign(e.name, value)
     return value
 
-method evaluate*(e: Variable): BaseType = env.get(e.name)
+proc lookupVariable(name: Token, expr: Expr): BaseType =
+    if locals.hasKey(expr):
+        let distance = locals[expr]
+        return env.getAt(distance, name)
+
+    return globals.get(name)
+
+method evaluate*(e: Variable): BaseType = lookupVariable(e.name, e)
 
 method evaluate*(e: NilLiteral): BaseType = newNilType()
 
@@ -200,6 +214,7 @@ proc execute*(stmt: Stmt) =
     of StmtType.RETURN: executeReturnStmt(stmt)
     of StmtType.BREAK: executeBreak()
 
-proc interpret*(statements: seq[Stmt]) =
+proc interpret*(statements: seq[Stmt], l: Locals) =
+    locals = l
     for stmt in items(statements):
         execute(stmt)

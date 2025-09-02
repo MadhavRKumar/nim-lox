@@ -25,7 +25,6 @@ type
     CallableType* = ref object of BaseType
         declaration* = Stmt(stmtType: StmtType.FUNCTION)
 
-
     ClockFunctionType* = ref object of CallableType
 
     FunctionType* = ref object of CallableType

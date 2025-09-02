@@ -2,28 +2,36 @@ import os
 
 import error
 import interpreter
+import resolver
 import statement
+
 from scanner import nil 
 from parser import nil
 
 proc run(input: string) =
     let tokens =  scanner.scan(input)
     var statements: seq[Stmt]
+    var locals: Locals
 
     try: statements = parser.parse(tokens)
     except parser.ParseError: return
     
-    try: interpret(statements)
+    locals = resolve(statements)
+
+    try: interpret(statements, locals)
     except RuntimeError: return 
 
 proc runREPL(input: string) =
     let tokens =  scanner.scan(input)
     var statements: seq[Stmt]
+    var locals: Locals
 
     try: statements = parser.parseREPL(tokens)
     except parser.ParseError: return
+
+    locals = resolve(statements)
     
-    try: interpret(statements)
+    try: interpret(statements, locals)
     except RuntimeError: return 
 
 proc runFile(filename: string) =

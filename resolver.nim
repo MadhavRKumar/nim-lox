@@ -1,0 +1,148 @@
+import statement
+import token
+import expression
+import error
+
+import std/tables
+
+type
+    Scope = Table[string, bool]
+    Locals* = Table[Expr, int]
+
+var scopes: seq[Scope]
+
+var locals: Locals
+
+locals = initTable[Expr, int]() 
+
+proc resolveStmt(stmt: Stmt)
+
+proc resolve*(statements: seq[Stmt]): Locals =
+    for stmt in items(statements):
+        resolveStmt(stmt)
+
+    return locals
+
+proc resolve(expr: Expr, distance: int) = locals[expr] = distance
+
+proc beginScope() = scopes.add(initTable[string,bool]())
+proc endScope() = discard scopes.pop()
+
+proc resolveBlock(stmt: Stmt) = 
+    beginScope()
+    discard resolve(stmt.statements)
+    endScope()
+
+proc peek(): var Table[string, bool] = scopes[^1]
+
+proc declare(name: Token) = 
+    if scopes.len == 0: return
+    peek()[name.lexeme] = false 
+
+proc define(name: Token) = 
+    if scopes.len == 0: return
+    peek()[name.lexeme] = true 
+
+method resolveExpr(expr: Expr) {.base.} = raiseMethoNotImplementedError("Unsupported expression type")
+
+method resolveExpr(expr: Binary) =
+    resolveExpr(expr.left)
+    resolveExpr(expr.right)
+
+method resolveExpr(expr: Call) =
+    resolveExpr(expr.callee)
+    for e in items(expr.arguments):
+        resolveExpr(e)
+
+method resolveExpr(expr: Grouping) =
+    resolveExpr(expr.expression)
+
+method resolveExpr(expr: Literal) = discard
+
+method resolveExpr(expr: Logical) = 
+    resolveExpr(expr.left)
+    resolveExpr(expr.right)
+
+method resolveExpr(expr: Unary) = 
+    resolveExpr(expr.operand)
+
+proc resolveLocal(expr: Expr, name: Token) =
+    for i in countdown(scopes.len-1, 0):
+        if scopes[i].hasKey(name.lexeme):
+            resolve(expr, scopes.len - 1 - i)
+
+method resolveExpr(expr: Variable) = 
+    if scopes.len == 0 or not peek().hasKey(expr.name.lexeme):
+        resolveLocal(expr, expr.name)
+        return
+    
+    if scopes.len != 0 and peek()[expr.name.lexeme] == false:
+        err(expr.name, "Can't read local variable in its own initializer")
+
+    resolveLocal(expr, expr.name)
+
+method resolveExpr(expr: Assign) = 
+    resolveExpr(expr.value)
+    resolveLocal(expr, expr.name)
+ 
+proc resolveVar(stmt: Stmt) =
+    declare(stmt.name)
+    if stmt.initializer != nil:
+        resolveExpr(stmt.initializer)
+    define(stmt.name)
+
+proc resolveFunction(stmt: Stmt) =
+    beginScope()
+    for param in items(stmt.params):
+        declare(param)
+        define(param)
+    discard resolve(stmt.functionBody)
+    endScope()
+
+proc resolveFunctionStmt(stmt: Stmt) =
+    declare(stmt.functionName)
+    define(stmt.functionName)
+
+    resolveFunction(stmt)
+
+proc resolveExpressionStmt(stmt: Stmt) =
+    resolveExpr(stmt.expression)
+
+proc resolveIfStmt(stmt: Stmt) =
+    resolveExpr(stmt.condition)
+    resolveStmt(stmt.thenBranch)
+    if stmt.elseBranch != nil:
+        resolveStmt(stmt.elseBranch)
+
+proc resolvePrintStmt(stmt: Stmt) =
+    resolveExpr(stmt.printExpr)
+
+proc resolveReturnStmt(stmt: Stmt) =
+    if stmt.value != nil:
+        resolveExpr(stmt.value)
+
+proc resolveWhileStmt(stmt: Stmt) =
+    resolveExpr(stmt.whileCondition)
+    resolveStmt(stmt.body)
+
+proc resolveStmt(stmt: Stmt) =
+    case stmt.stmtType:
+    of statement.BLOCK:
+        resolveBlock(stmt)
+    of statement.VAR:
+        resolveVar(stmt)
+    of statement.FUNCTION:
+        resolveFunctionStmt(stmt)
+    of statement.EXPRESSION:
+        resolveExpressionStmt(stmt)
+    of statement.IF:
+        resolveIfStmt(stmt)
+    of statement.PRINT:
+        resolvePrintStmt(stmt)
+    of statement.RETURN:
+        resolveReturnStmt(stmt)
+    of statement.WHILE:
+        resolveWhileStmt(stmt)
+    of statement.BREAK: discard
+
+

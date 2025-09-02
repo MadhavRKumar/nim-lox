@@ -1,6 +1,8 @@
 import error
 import token
 
+import std/hashes
+
 type
     Expr* = ref object of RootObj
 
@@ -46,6 +48,7 @@ type
     StringLiteral* = ref object of Literal
         stringValue*: string
 
+
 proc newCall*( callee: Expr, paren: Token, arguments: seq[Expr]): Call = 
     Call(callee: callee, paren: paren, arguments: arguments)
 
@@ -87,3 +90,5 @@ method `$`*(e: NumLiteral): string =
 
 method `$`*(e: StringLiteral): string =
     return "(stringValue: " & $e.stringValue  & ")"
+
+proc hash*(e: Expr): Hash = !$($e).hash
