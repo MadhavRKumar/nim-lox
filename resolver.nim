@@ -37,6 +37,10 @@ proc peek(): var Table[string, bool] = scopes[^1]
 
 proc declare(name: Token) = 
     if scopes.len == 0: return
+    let scope = peek()
+    if scope.hasKey(name.lexeme):
+        err(name, "Already a variable with this name in this scope.")
+
     peek()[name.lexeme] = false 
 
 proc define(name: Token) = 

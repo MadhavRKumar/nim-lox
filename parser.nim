@@ -3,7 +3,9 @@ import error
 import expression as e
 import statement
 
-type ParseError* = object of CatchableError 
+type 
+    ParseError* = object of CatchableError 
+    ParseFn* = proc (tl: TokenList): seq[Stmt]  
 
 var 
     tokenList: TokenList

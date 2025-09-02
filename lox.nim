@@ -8,35 +8,23 @@ import statement
 from scanner import nil 
 from parser import nil
 
-proc run(input: string) =
+proc run(input: string, parseFn: parser.ParseFn) =
     let tokens =  scanner.scan(input)
     var statements: seq[Stmt]
     var locals: Locals
 
-    try: statements = parser.parse(tokens)
+    try: statements = parseFn(tokens)
     except parser.ParseError: return
     
-    locals = resolve(statements)
-
-    try: interpret(statements, locals)
+    try: locals = resolve(statements)
     except RuntimeError: return 
 
-proc runREPL(input: string) =
-    let tokens =  scanner.scan(input)
-    var statements: seq[Stmt]
-    var locals: Locals
-
-    try: statements = parser.parseREPL(tokens)
-    except parser.ParseError: return
-
-    locals = resolve(statements)
-    
     try: interpret(statements, locals)
     except RuntimeError: return 
 
 proc runFile(filename: string) =
     let script = readFile(filename)
-    run(script)
+    run(script, parser.parse)
 
 proc runPrompt() = 
     while true:
@@ -45,7 +33,7 @@ proc runPrompt() =
             let input = readLine(stdin)
             if input == "exit":
                 break
-            runREPL(input)
+            run(input, parser.parseREPL)
         except EOFError:
             # if EOFError, we hit ctrl+D so exit
             break
