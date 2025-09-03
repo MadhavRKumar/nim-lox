@@ -99,8 +99,7 @@ method evaluate*(e: Binary): BaseType =
 proc executeBlockStmt(statements: seq[Stmt], curEnv: Environment)
 
 
-method evaluateFunction(function: CallableType, arguments: seq[BaseType]): BaseType {.base.} = 
-    discard
+method evaluateFunction(function: CallableType, arguments: seq[BaseType]): BaseType {.base.} =  raiseMethoNotImplementedError("Unsupported callable type")
 
 method evaluateFunction(function: FunctionType, arguments: seq[BaseType]): BaseType =
     var declaration = function.declaration
@@ -116,6 +115,9 @@ method evaluateFunction(function: FunctionType, arguments: seq[BaseType]): BaseT
 
 method evaluateFunction(function: ClockFunctionType, arguments: seq[BaseType]): BaseType =
     return newNumericType(epochTime() / 1000.0)
+
+method evaluateFunction(function: ClassType, arguments: seq[BaseType]): BaseType =
+    newClassInstanceType(function)
 
 proc callFunction(callee: BaseType, arguments: seq[BaseType]): BaseType = 
     let callable = toCallableType(callee)
@@ -199,6 +201,10 @@ proc executeReturnStmt(returnStmt: Stmt) =
 
     raise Return(value: value)
 
+proc executeClassStmt(classStmt: Stmt) =
+    env.define(classStmt.className, newNilType())
+    env.assign(classStmt.className, newClassType(classStmt.className.lexeme))
+
 
 proc execute*(stmt: Stmt) = 
     case stmt.stmtType:
@@ -212,6 +218,7 @@ proc execute*(stmt: Stmt) =
     of StmtType.WHILE: executeWhileStmt(stmt.whileCondition, stmt.body)
     of StmtType.FUNCTION: executeFunctionStmt(stmt)
     of StmtType.RETURN: executeReturnStmt(stmt)
+    of StmtType.CLASS: executeClassStmt(stmt)
     of StmtType.BREAK: executeBreak()
 
 proc interpret*(statements: seq[Stmt], l: Locals) =

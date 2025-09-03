@@ -138,6 +138,10 @@ proc resolveWhileStmt(stmt: Stmt) =
     resolveExpr(stmt.whileCondition)
     resolveStmt(stmt.body)
 
+proc resolveClassStmt(stmt: Stmt) =
+    declare(stmt.className)
+    define(stmt.className)
+
 proc resolveStmt(stmt: Stmt) =
     case stmt.stmtType:
     of statement.BLOCK:
@@ -156,6 +160,8 @@ proc resolveStmt(stmt: Stmt) =
         resolveReturnStmt(stmt)
     of statement.WHILE:
         resolveWhileStmt(stmt)
+    of statement.CLASS:
+        resolveClassStmt(stmt)
     of statement.BREAK: discard
 
 

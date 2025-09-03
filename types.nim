@@ -30,6 +30,13 @@ type
     FunctionType* = ref object of CallableType
         closure*: Environment 
 
+    ClassType* = ref object of CallableType
+        name*: string
+
+    ClassInstanceType* = ref object of CallableType
+        class*: ClassType
+
+
 proc newNilType*(): NilType = NilType()
 proc newNumericType*(value: float): NumericType = NumericType(value: value)
 proc newStringType*(value: string): StringType = StringType(value: value)
@@ -42,6 +49,10 @@ proc newFunctionType*(declaration: Stmt, closure: Environment): FunctionType =
         raise newException(CatchableError, "not a function")
 
 proc newClockFunctionType*(): ClockFunctionType = ClockFunctionType()
+
+proc newClassType*(name: string): ClassType = ClassType(name: name) 
+
+proc newClassInstanceType*(class: ClassType): ClassInstanceType = ClassInstanceType(class: class) 
 
 method `$`*(b: BaseType): string {.base.} =
     raiseMethoNotImplementedError("Unsupported type for `$`")
@@ -56,6 +67,8 @@ method `$`*(b: NumericType): string =
 method `$`*(b: StringType): string = b.value
 
 method `$`*(b: BoolType): string = $b.value
+
+method `$`*(b: ClassInstanceType): string = $b.class.name & " instance"
 
 method negate*(b: BaseType): BaseType {.base.} = 
     raiseMethoNotImplementedError("Unsupported type for `-`")
@@ -140,11 +153,13 @@ proc toCallableType*(function: BaseType): CallableType =
         return FunctionType(function)
     elif function of ClockFunctionType:
         return ClockFunctionType(function)
+    elif function of ClassType:
+        return ClassType(function)
     else:
         raiseMethoNotImplementedError("Not callable")
 
 proc arity*(function: CallableType): int = 
     if function of FunctionType:
         return function.declaration.params.len
-    elif function of ClockFunctionType:
+    elif function of ClockFunctionType or function of ClassType:
         return 0

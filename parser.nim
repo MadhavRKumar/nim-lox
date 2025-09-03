@@ -364,9 +364,23 @@ proc function(kind: string): Stmt =
 
     return newFunctionStmt(name, parameters, blck())
 
+proc classDeclaration(): Stmt = 
+    let name = consume(TokenType.IDENTIFIER, "Expect class name.")
+    discard consume(TokenType.LEFT_BRACE, "Expect '{' before class body.")
+
+    var methods: seq[Stmt]
+
+    while not check(TokenType.RIGHT_BRACE) and not isAtEnd():
+        methods.add(function("method"))
+
+    discard consume(TokenType.RIGHT_BRACE, "Expect '}' after class body.")
+    
+    return newClassStmt(name, methods)
+
 
 proc declaration(): Stmt =
     try:
+        if match(TokenType.CLASS): return classDeclaration()
         if match(TokenType.FUN): return function("function")
         if (match(TokenType.VAR)):return varDeclaration()
 
