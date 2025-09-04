@@ -73,6 +73,13 @@ method resolveExpr(expr: Logical) =
 method resolveExpr(expr: Unary) = 
     resolveExpr(expr.operand)
 
+method resolveExpr(expr: Get) = 
+    resolveExpr(expr.obj)
+
+method resolveExpr(expr: Set) = 
+    resolveExpr(expr.value)
+    resolveExpr(expr.obj)
+
 proc resolveLocal(expr: Expr, name: Token) =
     for i in countdown(scopes.len-1, 0):
         if scopes[i].hasKey(name.lexeme):

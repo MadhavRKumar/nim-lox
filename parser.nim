@@ -99,6 +99,9 @@ proc call(): Expr =
     while true:
         if match(TokenType.LEFT_PAREN):
             expr = finishCall(expr)
+        elif match(TokenType.DOT):
+            let name = consume(TokenType.IDENTIFIER, "Expect property name after '.'.")
+            expr = newGet(expr, name)
         else: break
 
     return expr
@@ -195,6 +198,9 @@ proc assignment(): Expr =
 
         if expr of Variable: 
             return newAssign(Variable(expr).name, value)
+        elif expr of Get:
+            let g = Get(expr)
+            return newSet(g.obj, g.name, value)
 
         err(equals, "Invalid assignment target.")
 

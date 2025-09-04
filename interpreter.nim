@@ -129,6 +129,25 @@ proc callFunction(callee: BaseType, arguments: seq[BaseType]): BaseType =
 
     return evaluateFunction(callable, arguments)
 
+method evaluate*(s: Set): BaseType =
+    let obj = evaluate(s.obj)
+
+    if not isInstance(obj):
+        raiseRuntimeError(s.name, "Only instances have fields")
+
+    let value = evaluate(s.value)
+    ClassInstanceType(obj).set(s.name, value)
+    return value
+
+
+method evaluate*(g: Get): BaseType =
+    let obj = evaluate(g.obj)
+
+    if isInstance(obj):
+       return ClassInstanceType(obj).get(g.name)
+
+    raiseRuntimeError(g.name, "Only instances have properties")
+
 method evaluate*(call: Call): BaseType =
     let callee =  evaluate(call.callee)
 

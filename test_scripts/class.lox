@@ -2,3 +2,9 @@ class Bagel {}
 
 var bagel = Bagel();
 print bagel;
+
+bagel.a = 1;
+bagel.b = "string";
+
+print bagel.a;
+print bagel.b;

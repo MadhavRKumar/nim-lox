@@ -3,6 +3,7 @@ import std/tables
 
 import error
 import statement
+import token
 
 type
     Environment* = ref object 
@@ -35,6 +36,7 @@ type
 
     ClassInstanceType* = ref object of CallableType
         class*: ClassType
+        fields: Table[string, BaseType]
 
 
 proc newNilType*(): NilType = NilType()
@@ -158,8 +160,21 @@ proc toCallableType*(function: BaseType): CallableType =
     else:
         raiseMethoNotImplementedError("Not callable")
 
+proc isInstance*(t: BaseType): bool = return t of ClassInstanceType
+
 proc arity*(function: CallableType): int = 
     if function of FunctionType:
         return function.declaration.params.len
     elif function of ClockFunctionType or function of ClassType:
         return 0
+
+
+proc get*(instance: ClassInstanceType, name: Token): BaseType =
+    if instance.fields.hasKey(name.lexeme):
+        return instance.fields[name.lexeme]
+
+    raiseRuntimeError(name, "Undefined property '" & name.lexeme & "'")
+
+proc set*(instance: ClassInstanceType, name: Token, value: BaseType) =
+    instance.fields[name.lexeme] = value
+

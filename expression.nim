@@ -5,6 +5,15 @@ import std/hashes
 
 type
     Expr* = ref object of RootObj
+    
+    Set* = ref object of Expr
+        obj*: Expr
+        name*: Token
+        value*: Expr
+
+    Get* = ref object of Expr
+        obj*: Expr
+        name*: Token
 
     Unary* = ref object of Expr
         operator*: Token
@@ -48,6 +57,12 @@ type
     StringLiteral* = ref object of Literal
         stringValue*: string
 
+
+proc newSet*(obj: Expr, name: Token, value: Expr): Set =
+    Set(obj: obj, name: name, value: value)
+
+proc newGet*(obj: Expr, name: Token): Get =
+    Get(obj: obj, name: name)
 
 proc newCall*( callee: Expr, paren: Token, arguments: seq[Expr]): Call = 
     Call(callee: callee, paren: paren, arguments: arguments)
