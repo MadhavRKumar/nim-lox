@@ -10,7 +10,8 @@ type
     Locals* = Table[Expr, int]
     FunctionType = enum
         NONE,
-        FUNCTION
+        FUNCTION,
+        METHOD
 
 var 
     scopes: seq[Scope]
@@ -148,6 +149,9 @@ proc resolveWhileStmt(stmt: Stmt) =
 proc resolveClassStmt(stmt: Stmt) =
     declare(stmt.className)
     define(stmt.className)
+
+    for m in items(stmt.methods):
+        resolveFunction(m, FunctionType.METHOD)
 
 proc resolveStmt(stmt: Stmt) =
     case stmt.stmtType:

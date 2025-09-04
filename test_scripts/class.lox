@@ -1,4 +1,9 @@
-class Bagel {}
+class Bagel {
+
+    sayHi() {
+        print "hi!!!";
+    }
+}
 
 var bagel = Bagel();
 print bagel;
@@ -8,3 +13,5 @@ bagel.b = "string";
 
 print bagel.a;
 print bagel.b;
+
+bagel.sayHi();

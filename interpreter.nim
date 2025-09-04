@@ -222,7 +222,18 @@ proc executeReturnStmt(returnStmt: Stmt) =
 
 proc executeClassStmt(classStmt: Stmt) =
     env.define(classStmt.className, newNilType())
-    env.assign(classStmt.className, newClassType(classStmt.className.lexeme))
+
+    var methods: Table[string, FunctionType]
+
+    for m in items(classStmt.methods):
+        if m.stmtType == StmtType.FUNCTION:
+            let fun = newFunctionType(m, env)
+            methods[m.functionName.lexeme] = fun
+        else:
+            raiseRuntimeError(classStmt.className, "Unexpected statement type in class body")
+
+    let class = newClassType(classStmt.className.lexeme, methods)
+    env.assign(classStmt.className, class)
 
 
 proc execute*(stmt: Stmt) = 

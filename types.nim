@@ -33,6 +33,7 @@ type
 
     ClassType* = ref object of CallableType
         name*: string
+        methods*: Table[string, FunctionType]
 
     ClassInstanceType* = ref object of CallableType
         class*: ClassType
@@ -52,7 +53,8 @@ proc newFunctionType*(declaration: Stmt, closure: Environment): FunctionType =
 
 proc newClockFunctionType*(): ClockFunctionType = ClockFunctionType()
 
-proc newClassType*(name: string): ClassType = ClassType(name: name) 
+proc newClassType*(name: string, methods: Table[string, FunctionType]): ClassType = 
+    ClassType(name: name, methods: methods) 
 
 proc newClassInstanceType*(class: ClassType): ClassInstanceType = ClassInstanceType(class: class) 
 
@@ -71,6 +73,10 @@ method `$`*(b: StringType): string = b.value
 method `$`*(b: BoolType): string = $b.value
 
 method `$`*(b: ClassInstanceType): string = $b.class.name & " instance"
+
+method `$`*(b: ClassType): string = $b.name
+
+method `$`*(b: FunctionType): string = "function"
 
 method negate*(b: BaseType): BaseType {.base.} = 
     raiseMethoNotImplementedError("Unsupported type for `-`")
@@ -169,9 +175,18 @@ proc arity*(function: CallableType): int =
         return 0
 
 
+proc findMethod(class: ClassType, name: string): BaseType =
+    if class.methods.hasKey(name):
+        return class.methods[name]
+
+    return nil
+
 proc get*(instance: ClassInstanceType, name: Token): BaseType =
     if instance.fields.hasKey(name.lexeme):
         return instance.fields[name.lexeme]
+
+    let m = instance.class.findMethod(name.lexeme)
+    if m != nil: return m
 
     raiseRuntimeError(name, "Undefined property '" & name.lexeme & "'")
 
