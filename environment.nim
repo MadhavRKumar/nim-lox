@@ -4,19 +4,22 @@ import error
 import token
 import types
 
-proc `$`*(env: Environment): string = 
-    let str = $env.values
-    if env.enclosing != nil:
-        return $env.enclosing & "\n\t" & str
-
-    return str
+type 
+    Environment* = ref object 
+        values*: Table[string, BaseType]
+        enclosing*: Environment
 
 proc newEnvironment*(): Environment = Environment(values: initTable[string, BaseType]())
 
 proc newEnvironment*(enclosing: Environment): Environment = 
     Environment(values: initTable[string, BaseType](), enclosing: enclosing)
 
+proc `$`*(env: Environment): string = 
+    let str = $env.values
+    if env.enclosing != nil:
+        return $env.enclosing & "\n\t" & str
 
+    return str
 
 proc define*(env: var Environment, name: string, value: BaseType) =
     env.values[name] = value

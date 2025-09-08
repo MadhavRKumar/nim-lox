@@ -1,3 +1,4 @@
+import callable
 import error
 import environment
 import expression
@@ -129,6 +130,8 @@ proc callFunction(callee: BaseType, arguments: seq[BaseType]): BaseType =
 
     return evaluateFunction(callable, arguments)
 
+method evaluate*(this: This): BaseType = lookupVariable(this.keyword, this)
+    
 method evaluate*(s: Set): BaseType =
     let obj = evaluate(s.obj)
 

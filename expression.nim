@@ -5,6 +5,9 @@ import std/hashes
 
 type
     Expr* = ref object of RootObj
+
+    This* = ref object of Expr
+        keyword*: Token
     
     Set* = ref object of Expr
         obj*: Expr
@@ -58,6 +61,8 @@ type
         stringValue*: string
 
 
+proc newThis*(keyword: Token): This = This(keyword: keyword)
+
 proc newSet*(obj: Expr, name: Token, value: Expr): Set =
     Set(obj: obj, name: name, value: value)
 
@@ -81,6 +86,9 @@ proc newBoolLiteral*(value: bool): BoolLiteral = BoolLiteral(boolValue: value)
 
 method `$`*(e: Expr): string {.base.} = 
     raiseMethoNotImplementedError("Unsupported expression type for `$`")
+
+method `$`*(t: This): string = 
+    return $t.keyword
 
 method `$`*(v: Variable): string = 
     return $v.name

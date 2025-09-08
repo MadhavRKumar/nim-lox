@@ -72,6 +72,9 @@ proc primary(): Expr =
     of STRING:
         discard advance()
         return StringLiteral(stringValue: t.stringVal)
+    of THIS:
+        discard advance()
+        return newThis(t)
     of IDENTIFIER:
         discard advance()
         return newVariable(t)

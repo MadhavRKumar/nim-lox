@@ -51,6 +51,11 @@ proc define(name: Token) =
     if scopes.len == 0: return
     peek()[name.lexeme] = true 
 
+proc resolveLocal(expr: Expr, name: Token) =
+    for i in countdown(scopes.len-1, 0):
+        if scopes[i].hasKey(name.lexeme):
+            resolve(expr, scopes.len - 1 - i)
+
 method resolveExpr(expr: Expr) {.base.} = raiseMethoNotImplementedError("Unsupported expression type")
 
 method resolveExpr(expr: Binary) =
@@ -81,10 +86,9 @@ method resolveExpr(expr: Set) =
     resolveExpr(expr.value)
     resolveExpr(expr.obj)
 
-proc resolveLocal(expr: Expr, name: Token) =
-    for i in countdown(scopes.len-1, 0):
-        if scopes[i].hasKey(name.lexeme):
-            resolve(expr, scopes.len - 1 - i)
+method resolveExpr(expr: This) =
+    resolveLocal(expr, expr.keyword)
+
 
 method resolveExpr(expr: Variable) = 
     if scopes.len == 0 or not peek().hasKey(expr.name.lexeme):
@@ -150,8 +154,13 @@ proc resolveClassStmt(stmt: Stmt) =
     declare(stmt.className)
     define(stmt.className)
 
+    beginScope()
+    peek()["this"] = true
+
     for m in items(stmt.methods):
         resolveFunction(m, FunctionType.METHOD)
+
+    endScope()
 
 proc resolveStmt(stmt: Stmt) =
     case stmt.stmtType:
