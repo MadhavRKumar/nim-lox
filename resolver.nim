@@ -12,11 +12,15 @@ type
         NONE,
         FUNCTION,
         METHOD
+    ClassType = enum
+        NONE,
+        CLASS
 
 var 
     scopes: seq[Scope]
     locals: Locals
     currentFunction = FunctionType.NONE
+    currentClass = ClassType.NONE
 
 
 proc resolveStmt(stmt: Stmt)
@@ -87,6 +91,9 @@ method resolveExpr(expr: Set) =
     resolveExpr(expr.obj)
 
 method resolveExpr(expr: This) =
+    if currentClass == ClassType.NONE:
+        err(expr.keyword, "Can't use 'this' outside of a class.") 
+        
     resolveLocal(expr, expr.keyword)
 
 
@@ -151,6 +158,8 @@ proc resolveWhileStmt(stmt: Stmt) =
     resolveStmt(stmt.body)
 
 proc resolveClassStmt(stmt: Stmt) =
+    let enclosingClass = currentClass
+    currentClass = ClassType.CLASS
     declare(stmt.className)
     define(stmt.className)
 
@@ -161,6 +170,7 @@ proc resolveClassStmt(stmt: Stmt) =
         resolveFunction(m, FunctionType.METHOD)
 
     endScope()
+    currentClass = enclosingClass
 
 proc resolveStmt(stmt: Stmt) =
     case stmt.stmtType:
