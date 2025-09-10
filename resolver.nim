@@ -11,7 +11,8 @@ type
     FunctionType = enum
         NONE,
         FUNCTION,
-        METHOD
+        METHOD,
+        INITIALIZER
     ClassType = enum
         NONE,
         CLASS
@@ -150,6 +151,9 @@ proc resolveReturnStmt(stmt: Stmt) =
     if currentFunction == FunctionType.NONE:
         err(stmt.keyword, "Can't return from top-level code.") 
 
+    if currentFunction == FunctionType.INITIALIZER:
+        err(stmt.keyword, "Can't return a value from an initializer.") 
+
     if stmt.value != nil:
         resolveExpr(stmt.value)
 
@@ -167,7 +171,12 @@ proc resolveClassStmt(stmt: Stmt) =
     peek()["this"] = true
 
     for m in items(stmt.methods):
-        resolveFunction(m, FunctionType.METHOD)
+        var declaration = FunctionType.METHOD
+
+        if m.functionName.lexeme == "init":
+            declaration = FunctionType.INITIALIZER
+
+        resolveFunction(m, declaration)
 
     endScope()
     currentClass = enclosingClass

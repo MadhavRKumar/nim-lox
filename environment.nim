@@ -55,8 +55,11 @@ proc get*(env: Environment, name: Token): BaseType =
     if env.enclosing != nil: return env.enclosing.get(name) 
     raiseRuntimeError(name, "Undefined variable '" & name.lexeme & "'.") 
 
+proc getAt*(env: Environment, distance: int, name: string): BaseType = 
+    env.ancestor(distance).values[name]
 
-proc getAt*(env: Environment, distance: int, name: Token): BaseType = env.ancestor(distance).values[name.lexeme]
+proc getAt*(env: Environment, distance: int, name: Token): BaseType = 
+    env.getAt(distance, name.lexeme)
 
 
 when isMainModule:

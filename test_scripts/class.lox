@@ -17,15 +17,21 @@ print bagel.b;
 bagel.sayHi();
 
 class Cake {
+
+  init(f) {
+    this.flavor = f; 
+  }
+
   taste() {
     var adjective = "delicious";
     print "The " + this.flavor + " cake is " + adjective + "!";
   }
 }
 
-var cake = Cake();
-cake.flavor = "German chocolate";
+var cake = Cake("German chocolate");
 cake.taste(); // Prints "The German chocolate cake is delicious!".
 cake.flavor = "carrot";
 cake.taste(); // Prints "The carrot cake is delicious!".
 
+print cake.init("cake");
+cake.taste(); // Prints "The cake cake is delicious!".

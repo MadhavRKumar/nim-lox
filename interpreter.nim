@@ -110,7 +110,14 @@ method evaluateFunction(function: FunctionType, arguments: seq[BaseType]): BaseT
     for i in 0..<declaration.params.len:
         callEnv.define(declaration.params[i], arguments[i])
 
-    executeBlockStmt(declaration.functionBody, callEnv)
+    try: executeBlockStmt(declaration.functionBody, callEnv)
+    except Return as returnValue:
+        if function.isInitializer:
+           return function.closure.getAt(0, "this") 
+        return returnValue.value 
+
+    if function.isInitializer:
+       return function.closure.getAt(0, "this") 
 
     return newNilType()
 
@@ -118,11 +125,17 @@ method evaluateFunction(function: ClockFunctionType, arguments: seq[BaseType]): 
     return newNumericType(epochTime() / 1000.0)
 
 method evaluateFunction(function: ClassType, arguments: seq[BaseType]): BaseType =
-    newClassInstanceType(function)
+    let 
+        instance = newClassInstanceType(function)
+        initializer = function.findMethod("init")
 
-proc callFunction(callee: BaseType, arguments: seq[BaseType]): BaseType = 
-    let callable = toCallableType(callee)
+    if initializer != nil:
+        discard initializer.bindMethod(instance).evaluateFunction(arguments)
+        
+    return instance
 
+
+proc callFunction(callable: CallableType, arguments: seq[BaseType]): BaseType = 
     if arguments.len != callable.arity():
         raise newException(RuntimeError, 
             "Expected " & $callable.declaration.params.len & " arguments but got " &
@@ -158,9 +171,8 @@ method evaluate*(call: Call): BaseType =
     for argument in items(call.arguments):
         arguments.add(evaluate(argument))
 
-    try: return callFunction(callee, arguments)
-    except Return as returnValue:
-       return returnValue.value 
+    let function = toCallableType(callee)
+    try: return callFunction(function, arguments)
     except MethodNotImplementedError:
         raiseRuntimeError(call.paren, "Can only call functions and classes")
     except RuntimeError:
@@ -230,7 +242,7 @@ proc executeClassStmt(classStmt: Stmt) =
 
     for m in items(classStmt.methods):
         if m.stmtType == StmtType.FUNCTION:
-            let fun = newFunctionType(m, env)
+            let fun = newFunctionType(m, env, m.functionName.lexeme == "init")
             methods[m.functionName.lexeme] = fun
         else:
             raiseRuntimeError(classStmt.className, "Unexpected statement type in class body")
