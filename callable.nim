@@ -18,6 +18,7 @@ type
 
     ClassType* = ref object of CallableType
         name*: string
+        superClass*: ClassType
         methods*: Table[string, FunctionType]
 
     ClassInstanceType* = ref object of CallableType
@@ -38,13 +39,18 @@ proc newFunctionType*(declaration: Stmt, closure: Environment, isInitializer = f
 
 proc newClockFunctionType*(): ClockFunctionType = ClockFunctionType()
 
-proc newClassType*(name: string, methods: Table[string, FunctionType]): ClassType = 
-    ClassType(name: name, methods: methods) 
+proc newClassType*(name: string, superClass: ClassType, methods: Table[string, FunctionType]): ClassType = 
+    ClassType(name: name, superClass: superClass, methods: methods) 
 
 proc newClassInstanceType*(class: ClassType): ClassInstanceType = ClassInstanceType(class: class) 
 
+converter toClassInstanceType*(class: BaseType): ClassInstanceType =
+    return ClassInstanceType(class)
 
-proc toCallableType*(function: BaseType): CallableType =
+converter toClassType*(class: BaseType): ClassType =
+    return ClassType(class)
+
+converter toCallableType*(function: BaseType): CallableType =
     if function of FunctionType:
         return FunctionType(function)
     elif function of ClockFunctionType:
@@ -56,9 +62,14 @@ proc toCallableType*(function: BaseType): CallableType =
 
 proc isInstance*(t: BaseType): bool = return t of ClassInstanceType
 
+proc isClass*(t: BaseType): bool = return t of ClassType
+
 proc findMethod*(class: ClassType, name: string): FunctionType =
     if class.methods.hasKey(name):
         return class.methods[name]
+
+    if class.superClass != nil:
+        return findMethod(class.superClass, name)
 
     return nil
 

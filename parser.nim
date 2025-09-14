@@ -72,6 +72,11 @@ proc primary(): Expr =
     of STRING:
         discard advance()
         return StringLiteral(stringValue: t.stringVal)
+    of SUPER:
+        discard advance()
+        discard consume(DOT, "Expect '.' after 'super'.")
+        let methodName  = consume(IDENTIFIER, "Expect superclass method name")
+        return newSuper(t, methodName)
     of THIS:
         discard advance()
         return newThis(t)
@@ -375,6 +380,13 @@ proc function(kind: string): Stmt =
 
 proc classDeclaration(): Stmt = 
     let name = consume(TokenType.IDENTIFIER, "Expect class name.")
+
+    var superClass: Variable
+
+    if match(LESS):
+        discard consume(TokenType.IDENTIFIER, "Expect super class name.")
+        superClass = newVariable(previous())
+    
     discard consume(TokenType.LEFT_BRACE, "Expect '{' before class body.")
 
     var methods: seq[Stmt]
@@ -382,9 +394,10 @@ proc classDeclaration(): Stmt =
     while not check(TokenType.RIGHT_BRACE) and not isAtEnd():
         methods.add(function("method"))
 
+
     discard consume(TokenType.RIGHT_BRACE, "Expect '}' after class body.")
     
-    return newClassStmt(name, methods)
+    return newClassStmt(name, superClass, methods)
 
 
 proc declaration(): Stmt =

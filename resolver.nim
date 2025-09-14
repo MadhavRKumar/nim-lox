@@ -15,7 +15,8 @@ type
         INITIALIZER
     ClassType = enum
         NONE,
-        CLASS
+        CLASS,
+        SUBCLASS
 
 var 
     scopes: seq[Scope]
@@ -97,6 +98,13 @@ method resolveExpr(expr: This) =
         
     resolveLocal(expr, expr.keyword)
 
+method resolveExpr(expr: Super) =
+    if currentClass == ClassType.NONE:
+        err(expr.keyword, "Can't use 'super' outside of a class.") 
+    elif currentClass != ClassType.SUBCLASS:
+        err(expr.keyword, "Can't use 'super' in a class with no superclass.") 
+
+    resolveLocal(expr, expr.keyword)
 
 method resolveExpr(expr: Variable) = 
     if scopes.len == 0 or not peek().hasKey(expr.name.lexeme):
@@ -167,6 +175,16 @@ proc resolveClassStmt(stmt: Stmt) =
     declare(stmt.className)
     define(stmt.className)
 
+    if stmt.superClass != nil: 
+        if stmt.superClass.name.lexeme == stmt.className.lexeme: 
+            err(stmt.superClass.name, "A class cannot inherit from itself")
+        currentClass = ClassType.SUBCLASS
+        resolveExpr(stmt.superClass)
+
+    if stmt.superClass != nil: 
+        beginScope()
+        peek()["super"] = true 
+
     beginScope()
     peek()["this"] = true
 
@@ -179,6 +197,10 @@ proc resolveClassStmt(stmt: Stmt) =
         resolveFunction(m, declaration)
 
     endScope()
+
+    if stmt.superClass != nil: 
+        endScope()
+
     currentClass = enclosingClass
 
 proc resolveStmt(stmt: Stmt) =

@@ -8,6 +8,10 @@ type
 
     This* = ref object of Expr
         keyword*: Token
+
+    Super* = ref object of Expr
+        keyword*: Token
+        methodName*: Token
     
     Set* = ref object of Expr
         obj*: Expr
@@ -61,6 +65,9 @@ type
         stringValue*: string
 
 
+proc newSuper*(keyword: Token, methodName: Token): Super = 
+    Super(keyword: keyword, methodName: methodName)
+
 proc newThis*(keyword: Token): This = This(keyword: keyword)
 
 proc newSet*(obj: Expr, name: Token, value: Expr): Set =
@@ -86,6 +93,9 @@ proc newBoolLiteral*(value: bool): BoolLiteral = BoolLiteral(boolValue: value)
 
 method `$`*(e: Expr): string {.base.} = 
     raiseMethoNotImplementedError("Unsupported expression type for `$`")
+
+method `$`*(s: Super): string = 
+    return $t.keyword & $t.methodName
 
 method `$`*(t: This): string = 
     return $t.keyword

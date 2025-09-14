@@ -1,0 +1,22 @@
+class Base {
+    hi() {
+        print "I'm Base!";
+    }
+}
+
+class ChildOverride < Base {
+    hi() {
+        print "I'm Child!";
+    }
+}
+
+class ChildInherit < Base {}
+
+var base = Base();
+base.hi();
+
+var childOverride = ChildOverride();
+childOverride.hi();
+
+var childInherit = ChildInherit();
+childInherit.hi();

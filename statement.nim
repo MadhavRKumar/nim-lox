@@ -41,6 +41,7 @@ type
             value*: Expr
         of CLASS:
             className*: Token
+            superClass*: Variable
             methods*: seq[Stmt]
         of BREAK: discard
             
@@ -70,8 +71,8 @@ proc newFunctionStmt*( name: Token, params: TokenList, body: seq[Stmt]): Stmt =
 proc newReturnStmt*(keyword: Token, value: Expr): Stmt = 
     Stmt(stmtType: RETURN, keyword: keyword, value: value) 
 
-proc newClassStmt*(className: Token, methods: seq[Stmt]): Stmt = 
-    Stmt(stmtType: CLASS, className: className, methods: methods) 
+proc newClassStmt*(className: Token, superClass: Variable,  methods: seq[Stmt]): Stmt = 
+    Stmt(stmtType: CLASS, className: className, superClass: superClass, methods: methods) 
 
 proc newBreakStmt*(): Stmt = 
     Stmt(stmtType: BREAK) 

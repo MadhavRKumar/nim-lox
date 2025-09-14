@@ -143,6 +143,19 @@ proc callFunction(callable: CallableType, arguments: seq[BaseType]): BaseType =
 
     return evaluateFunction(callable, arguments)
 
+method evaluate*(super: Super): BaseType = 
+    let distance = locals.get(super)
+    let superClass = toClassType(env.getAt(distance, "super"))
+    let instance = toClassInstanceType(env.getAt(distance-1, "this"))
+
+    let mthod = superClass.findMethod(super.methodName.lexeme)
+
+    if mthod == nil:
+        raiseRuntimeError(super.methodName, "Undefined property '" & $super.methodName & "'.")
+
+    return mthod.bindMethod(instance) 
+
+
 method evaluate*(this: This): BaseType = lookupVariable(this.keyword, this)
     
 method evaluate*(s: Set): BaseType =
@@ -236,7 +249,20 @@ proc executeReturnStmt(returnStmt: Stmt) =
     raise Return(value: value)
 
 proc executeClassStmt(classStmt: Stmt) =
+
+    var superClass: BaseType
+
+    if classStmt.superClass != nil:
+        superClass = evaluate(classStmt.superClass)
+        if not isClass(superClass):
+            raiseRuntimeError(classStmt.superClass.name, "Superclass must be a class.")
+            
     env.define(classStmt.className, newNilType())
+
+    if classStmt.superClass != nil:
+        env = newEnvironment(env)
+        env.define("super", superClass)
+        
 
     var methods: Table[string, FunctionType]
 
@@ -247,7 +273,11 @@ proc executeClassStmt(classStmt: Stmt) =
         else:
             raiseRuntimeError(classStmt.className, "Unexpected statement type in class body")
 
-    let class = newClassType(classStmt.className.lexeme, methods)
+    let class = newClassType(classStmt.className.lexeme, toClassType(superClass), methods)
+
+    if classStmt.superClass != nil:
+        env = env.enclosing 
+
     env.assign(classStmt.className, class)
 
 

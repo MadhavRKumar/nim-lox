@@ -38,6 +38,7 @@ proc runPrompt() =
         except EOFError:
             # if EOFError, we hit ctrl+D so exit
             break
+        except ResolutionError: discard
 
 
 proc main(args: varargs[string, `$`]) =
